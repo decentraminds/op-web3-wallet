@@ -2,15 +2,6 @@ import * as React from 'react'
 import styled from 'styled-components'
 import Web3 from 'web3'
 import OPWallet from 'op-web3-wallet'
-// @ts-ignore
-import WalletConnectProvider from '@walletconnect/web3-provider'
-// import Portis from '@portis/web3'
-// @ts-ignore
-// import Squarelink from 'squarelink'
-// import Torus from '@toruslabs/torus-embed'
-// @ts-ignore
-import Fortmatic from 'fortmatic'
-// import { convertUtf8ToHex } from '@walletconnect/utils'
 import Button from './components/Button'
 import Column from './components/Column'
 import Wrapper from './components/Wrapper'

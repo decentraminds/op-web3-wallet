@@ -11,11 +11,22 @@ module.exports = {
     libraryTarget: "umd",
     library: "OPWallet",
     umdNamedDefine: true,
-    globalObject: "this"
   },
   resolve: {
-    extensions: [".ts", ".tsx", ".js"]
+    extensions: [".ts", ".tsx", ".js"],
+    // symlinks: false
+    // alias: {
+    //   'styled-components': require.resolve('styled-components'),
+    // }
   },
+  // externals: {
+  //   "styled-components": {
+  //     commonjs: 'styled-components',
+  //     commonjs2: 'styled-components',
+  //     amd: 'styled-components',
+  //     root: '_',
+  //   },
+  // },
   devtool: "source-map",
   module: {
     rules: [
@@ -34,6 +45,11 @@ module.exports = {
       },
       { test: /\.css$/, loaders: ['style-loader', 'css-loader'] }
     ]
+  },
+  watchOptions: {
+    aggregateTimeout: 1000,
+    poll: 1000,
+    ignored: /node_modules/,
   },
   node: {
     fs: 'empty'

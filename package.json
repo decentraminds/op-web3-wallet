@@ -31,7 +31,8 @@
     "clean:all": "npm run clean && npm run clean:example && npm run clean:node_modules",
     "bootstrap": "npm install && cd example && npm run bootstrap",
     "start": "npm run check && cd example && npm run start",
-    "build": "webpack",
+    "build": "webpack --progress",
+    "dev": "webpack --watch --config webpack.dev.config.js --progress",
     "build:example": "npm run bootstrap && npm run build && cd example && npm run build",
     "test": "mocha --require ./babel-polyfill.js test/**/*.spec.js",
     "lint": "tslint ./src/*.ts ./src/**/*.ts",
@@ -73,7 +74,7 @@
     "webpack": "4.19.1"
   },
   "dependencies": {
-    "3box": "^1.13.1",
+    "3box": "^1.13.2",
     "@babel/runtime": "^7.6.3",
     "@fortawesome/fontawesome-svg-core": "^1.2.25",
     "@fortawesome/free-solid-svg-icons": "^5.11.2",

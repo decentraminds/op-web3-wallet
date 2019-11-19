@@ -10,6 +10,8 @@ import { faTools, faUserCircle, faWallet, faCaretRight } from '@fortawesome/free
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import '../assets/style.css'
+import { Widget } from '../core/context';
+import { get3boxProfile } from '../core/3box';
 import Tool from './Tool';
 // @ts-ignore
 import NoProfile from "../assets/noProfile.png";
@@ -19,19 +21,30 @@ import Copy from "../assets/copy.png";
 
 library.add(faTools, faUserCircle, faWallet, faCaretRight)
 
+interface IScreenProps {
+  hasAccount: boolean
+  logOut: any
+  createAccount: any
+  copied: boolean
+  canEdit: boolean
+  context: any
+  boxProfile: any
+}
+
 interface IWalletMenuProps {
-    descriptors: any,
-    navigation: any,
-    screenProps: { hasAccount: boolean, logOut: any, createAccount: any, copied: boolean, canEdit: boolean }
+    descriptors: any
+    navigation: any
+    screenProps: IScreenProps
 }
 
 interface IWalletProps {
-  onLogOut: any;
+  onLogOut: any
 }
 
 interface IWalletState {
-  hasAccount: boolean;
-  canEdit: boolean;
+  hasAccount: boolean
+  canEdit: boolean
+  boxProfile: any;
 }
 
 class MainMenu extends React.Component<any, any> {
@@ -68,25 +81,34 @@ class WalletScreen extends React.Component<any, any> {
     linkName: "Wallet Page"
   };
 
-  componentDidMount() {
-    console.log('WALLETSCREEN MOUNTED', this.props)
-  }
+  // componentDidMount = async () => {
+  //   const { screenProps } = this.props
+  //   console.log('WALLETSCREEN MOUNTED', this.props)
+  //   console.log('WalletScreen with context', screenProps.context)
+  // }
 
   render() {
     const { navigation, screenProps } = this.props
-    // console.log('WALLETSCREEN RENDEr', this.props)
+    console.log('WALLETSCREEN screenProps', screenProps)
+    const { account } = screenProps.context;
+    // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
+    const { name, emoji, employer, location, image, job } = screenProps.boxProfile;
+    const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : NoProfile
+
+    const fullName = `${name || "John D. Doe"} ${emoji || ""}`
+
     return (
       <div>
         <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
         <div className="profile-content-area">
           <div className="row user-info">
               <a className="hover-prof" onClick={() => navigation.navigate('ProfileScreen')}>
-                  <img src={NoProfile} />
+                  <img src={profileImg} />
               </a>
               <div className="info">
-              <p>John Doe</p>
-              <span>Role</span>
-              <span>Institution</span>
+                <p>{fullName}</p>
+                <span>{job || "No Role"}</span>
+                <span>{employer || location || "No Affiliate Institution"}</span>
               </div>
           </div>
         </div>
@@ -94,10 +116,10 @@ class WalletScreen extends React.Component<any, any> {
               <div className="row address">
                 <div className="label">Address:</div>
                 <div className="value">
-                    <CopyToClipboard text="0x255A8eB9aa6811Eb1330B21ddeedE8AB8EeAE62A"
+                    <CopyToClipboard text={account}
                       onCopy={ () => { screenProps.copied = true; }  }>
                         <div>
-                            <span>0x255A8eB9aa6811Eb1330B21ddeedE8AB8EeAE62A</span>
+                            <span>{account}</span>
                             <img src={Copy} />
                         </div>
                     </CopyToClipboard>
@@ -132,9 +154,15 @@ class ProfileScreen extends React.Component<any, any> {
     };
 
     render() {
-        const { navigation, screenProps } = this.props
+        const { navigation, screenProps } = this.props;
+        const { account } = screenProps.context;
+        const { name, description, emoji, employer, location, image, job } = screenProps.boxProfile;
+        const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : NoProfile
+
+        const fullName = `${name || "John Doe"} ${emoji || ""}`
         //console.log('screenProps in ProfileScreen', screenProps)
         const hasAccount = screenProps.hasAccount;
+
         return (
             <div className="profile">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
@@ -143,20 +171,20 @@ class ProfileScreen extends React.Component<any, any> {
                 </div>
                 <div className="profile-content-area">
                     <div className="row user-info">
-                        <a className="hover-text">
-                            <img src={NoProfile} />
+                        <a className="hover-text" href={`https://3box.io/${account}`} target="_blank">
+                            <img src={profileImg} />
                         </a>
                         { !screenProps.canEdit ?
                             <div className="info">
-                                <p>John Doe</p>
-                                <span>Role</span>
-                                <span>Institution</span>
+                              <p>{fullName}</p>
+                              <span>{job || "No Role"}</span>
+                              <span>{employer || location || "No Affiliate Institution"}</span>
                             </div>
                             :
                             <div className="info">
-                                <input name="name" placeholder="Your Name"/>
-                                <input name="role" placeholder="Your Role"/>
-                                <input name="institution" placeholder="Your Institution"/>
+                              <input name="name" placeholder="Your Name"/>
+                              <input name="role" placeholder="Your Role"/>
+                              <input name="institution" placeholder="Your Institution"/>
                             </div>
                         }
                         </div>
@@ -166,11 +194,11 @@ class ProfileScreen extends React.Component<any, any> {
                             <p><span className="number">100</span>Following</p>
                         </div>
                         <div className="row">
-                        <p className="desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla aliquam iaculis hendrerit. Vivamus id purus dolor. Duis lacinia ultrices neque, ac laoreet leo maximus ut. Praesent sapien nisl, finibus quis urna et, faucibus rutrum diam.</p>
+                        <p className="desc">{description || "Empty Bio"}</p>
                         { screenProps.canEdit ?
                             <a className="btn" onClick={() => {screenProps.setEdit(false)}}>Save Profile</a>
                             :
-                            <a className="btn" onClick={() => {screenProps.setEdit(true)}}>Edit Profile</a>
+                            <a className="btn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
                         }
                         </div>
                     </div>
@@ -255,7 +283,19 @@ const AppContainer = createBrowserApp(WalletNavigator);
 
 class Wallet extends React.Component<IWalletProps, IWalletState> {
 
-    state : IWalletState = { hasAccount: false, canEdit: false }
+    public static contextType = Widget
+
+    state: IWalletState = { 
+      hasAccount: false, 
+      canEdit: false,
+      boxProfile: {}
+    }
+
+    componentDidMount = async () => {
+      const account = this.context.account;
+      const boxProfile = account.length > 0 ? await get3boxProfile(account):null;
+      this.setState({ boxProfile })
+    }
 
     createAccount = () => {
         // TODO: manage account creation
@@ -269,12 +309,20 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
 
     public render = () => {
         const { onLogOut } = this.props;
+        const { boxProfile } = this.state;
         return (
-            <AppContainer screenProps={{ hasAccount: this.state.hasAccount, logOut: onLogOut, createAccount: this.createAccount, copied: false, canEdit: this.state.canEdit, setEdit: this.setEdit }}/>
+            <AppContainer screenProps={{ 
+              hasAccount: this.state.hasAccount,
+              logOut: onLogOut, createAccount: 
+              this.createAccount, 
+              copied: false, 
+              canEdit: this.state.canEdit, 
+              setEdit: this.setEdit,
+              context: this.context,
+              boxProfile
+            }}/>
         );
     };
 }
-
-// const AppContainer = createAppContainer(WalletNavigator);
 
 export default Wallet;

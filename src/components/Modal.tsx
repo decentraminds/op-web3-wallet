@@ -133,8 +133,8 @@ const SModalCard = styled.div<IModalCardStyleProps>`
 
 interface IModalProps {
   // providers: IProviderCallback[];
-  connectBurner: () => any;
-  connectWallet: () => any;
+  connectBurner?: () => any;
+  connectWallet?: () => any;
   onClose: SimpleFunction;
   resetState: SimpleFunction;
   lightboxOpacity: number;
@@ -167,6 +167,7 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
     super(props);
     this.logIn.bind(this);
     window.updateOceanWalletModal = async (state: IModalState) => {
+      console.log('updateOceanWalletModal')
       this.setState(state);
     };
   }
@@ -189,9 +190,9 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
   }
 
   public componentDidUpdate(prevProps: IModalProps, prevState: IModalState) {
-    if (prevState.show && !this.state.show) {
-      this.props.resetState();
-    }
+    // if (prevState.show && !this.state.show) {
+    //   this.props.resetState();
+    // }
     if (this.lightboxRef) {
       const lightboxRect = this.lightboxRef.getBoundingClientRect();
       const lightboxOffset = lightboxRect.top > 0 ? lightboxRect.top : 0;
@@ -210,14 +211,17 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
   // }
 
   logIn = (loggedIn: boolean) => {
-      let interv;
+      // let interv;
       this.setState({loggedIn}, () => console.log('LogIn', this.state.loggedIn));
-      if(loggedIn){
-          interv=setInterval(() => this.nextStep(), 1000)
-      }else {
-          if(interv){ clearInterval(interv) }
-          this.setState({publishingStep: 0})
+      if (!loggedIn) {
+        this.context.logout();
       }
+      // if(loggedIn) {
+      //     interv=setInterval(() => this.nextStep(), 1000)
+      // } else {
+      //     if(interv){ clearInterval(interv) }
+      //     this.setState({publishingStep: 0})
+      // }
   }
 
   nextStep = () => {
@@ -232,8 +236,10 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
   public render = () => {
     const { show, lightboxOffset, publishingStep } = this.state;
     const message = messages[publishingStep]
-    // const { onClose, lightboxOpacity, providers } = this.props;
-    const { connectBurner, connectWallet, onClose, lightboxOpacity } = this.props;
+    // const { connectBurner, connectWallet, onClose, lightboxOpacity } = this.props;
+    const { onClose, lightboxOpacity } = this.props;
+
+    console.log('Modal context', this.context)
 
     // return (
     //   <SLightbox
@@ -275,9 +281,9 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
           >
             <SHeader>powered by <span className="logo">DECENTRAMINDS.ai</span></SHeader>
             <SClose onClick={onClose} href={"#"}>X</SClose>
-            {!this.state.loggedIn ? (
-              <Providers onLogIn={this.logIn} connectBurner={connectBurner} connectWallet={connectWallet}/>
-          ) : ( this.state.publishingStep < 2 ? <Spinner message={message} />
+            {!this.context.web3 ? (
+              <Providers onLogIn={this.logIn} connectBurner={this.context.loginBurnerWallet} connectWallet={this.context.loginWallet}/>
+          ) : ( this.context.message.length > 0 ? <Spinner message={message} />
               : <Wallet onLogOut={this.logIn}/>
             )}
 
