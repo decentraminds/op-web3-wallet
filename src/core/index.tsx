@@ -22,12 +22,14 @@ export default class Core {
   private show: boolean = INITIAL_STATE.show;
   private eventManager: EventManager = new EventManager();
   private lightboxOpacity: number = 0.4;
-  private oceanOptions: OceanOptions = {} as any;
 
-  walletOptions?: IWalletOptions;
+  private network?: string;
+  private walletOptions?: IWalletOptions;
+  private oceanOptions: OceanOptions = {} as any;
 
   constructor(opts: ICoreOptions) {
 
+    this.network = opts.network;
     this.walletOptions = opts.walletOptions;
 
     console.log('opts', opts)
@@ -80,6 +82,7 @@ export default class Core {
     
     ReactDOM.render(
       <WalletCore
+        network={this.network}
         lightboxOpacity={this.lightboxOpacity}
         walletOptions={this.walletOptions}
         oceanOptions={this.oceanOptions}

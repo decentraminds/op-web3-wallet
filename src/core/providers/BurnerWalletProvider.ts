@@ -22,15 +22,18 @@ export default class BurnerWalletProvider {
         return false
     }
 
-    public async login(httpProviderURL: string) {
+    public async login(httpProviderURL: string, nextProcessStep: (number, string?) => Promise<any>) {
         let mnemonic
         // const isLogged = await this.isLogged()
 
         if (localStorage.getItem(`${this.namespace}_seedphrase`) !== null) {
             mnemonic = localStorage.getItem(`${this.namespace}_seedphrase`)
+            nextProcessStep(2, 'loginBurner');
         } else {
+            nextProcessStep(1, 'loginBurner');
             mnemonic = bip39.generateMnemonic()
             localStorage.setItem(`${this.namespace}_seedphrase`, mnemonic)
+            nextProcessStep(1);
         }
 
         localStorage.setItem(`${this.namespace}_providerType`, this.providerType)

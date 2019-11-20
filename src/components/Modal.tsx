@@ -4,7 +4,6 @@ import styled from "styled-components";
 import Providers from "./Providers";
 import Wallet from "./Wallet";
 import { Widget } from '../core/context';
-// import Loading from './Loading';
 import Spinner from './Spinner';
 import {
   SimpleFunction,
@@ -234,8 +233,9 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
   }
 
   public render = () => {
-    const { show, lightboxOffset, publishingStep } = this.state;
-    const message = messages[publishingStep]
+    // const { show, lightboxOffset, publishingStep } = this.state;
+    const { show, lightboxOffset } = this.state;
+    // const message = messages[publishingStep]
     // const { connectBurner, connectWallet, onClose, lightboxOpacity } = this.props;
     const { onClose, lightboxOpacity } = this.props;
 
@@ -281,11 +281,13 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
           >
             <SHeader>powered by <span className="logo">DECENTRAMINDS.ai</span></SHeader>
             <SClose onClick={onClose} href={"#"}>X</SClose>
+            {this.context.isLoading && (<Spinner message={this.context.message} />)} 
+            <div style={{'display': this.context.isLoading ? 'none':'block'}}>
             {!this.context.web3 ? (
-              <Providers onLogIn={this.logIn} connectBurner={this.context.loginBurnerWallet} connectWallet={this.context.loginWallet}/>
-          ) : ( this.context.message.length > 0 ? <Spinner message={message} />
-              : <Wallet onLogOut={this.logIn}/>
-            )}
+                <Providers onLogIn={this.logIn} connectBurner={this.context.loginBurnerWallet} connectWallet={this.context.loginWallet}/>
+              ) : <Wallet onLogOut={this.logIn}/>
+            }
+            </div>
 
 
           </SModalCard>

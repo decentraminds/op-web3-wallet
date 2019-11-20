@@ -1,4 +1,4 @@
-import { getProfile } from '3box';
+import { getProfile } from "3box";
 // import Web3 from 'web3';
 
 /**
@@ -11,7 +11,7 @@ import { getProfile } from '3box';
 export const get3boxProfile = async (address: string) => {
   // const ipfsGateway = 'https://ipfs.infura.io/ipfs/';
   const profile = await getProfile(address);
-  console.log('get3boxProfile profile', profile);
+  console.log("get3boxProfile profile", profile);
   // const data = {
   //   address,
   //   name: profile.name,

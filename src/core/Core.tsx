@@ -7,6 +7,7 @@ import Torus from "@toruslabs/torus-embed";
 import { provideOcean } from "./ocean";
 import BurnerWalletProvider  from './providers/BurnerWalletProvider';
 import supportedChains from '../helpers/chains';
+import processMessages from '../helpers/messages';
 import { Widget } from './context';
 import Modal from "../components/Modal";
 // import { IProviderOptions  IProviderCallback } 
@@ -41,14 +42,17 @@ interface ICoreState {
   box: any | undefined
   balance: any
   network: string
+  isBurner: boolean
   openWalletProvider: () => void
   requestFromFaucet: () => void
   airdropOceanTokens: () => void
   loginWallet: () => void
   loginBurnerWallet: () => void
   logout: () => void
+  nextProcessStep: (number, string?) => Promise<any>
   message: string
-
+  processId: string
+  processStep: number
 }
 
 // const INITIAL_STATE = { show: false };
@@ -64,7 +68,8 @@ const INITIAL_WALLET_STATE = {
       eth: 0,
       ocn: 0
   },
-  network: ''
+  network: '',
+  isBurner: false
 }
 
 
@@ -140,7 +145,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     // // subscribe to connect
     this.web3Connect.on("connect", (provider: any) => {
       console.log('CONNECT TO WALLET', provider)
-      this.onConnect(new Web3(provider));
+      this.onConnect(new Web3(provider), false);
     });
 
     // // subscribe to close
@@ -148,13 +153,13 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       console.log("Web3Connect Modal Closed"); // modal has closed
       // this.toggleModal();
       // this.eventManager.trigger("close");
-      this.props.onClose()
+      this.finishProcess().then(() => this.props.onClose());
     });
 
     // // subscribe to error
     this.web3Connect.on("close", (error: any) => {
       console.log("Web3Connect ERROR", error); // modal has closed
-      this.onError(error);
+      this.finishProcess().then(() => this.onError(error));
     });
 
     // this.providers = this.getProviders();
@@ -172,6 +177,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
           ocn: 0
       },
       network: '',
+      isBurner: false,
       openWalletProvider: () => {
           /* empty */
       },
@@ -187,12 +193,51 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         console.log('Calling logout')
         this.resetState()
       },
-      message: ''
+      nextProcessStep: this.nextProcessStep,
+      message: '',
+      processId: '',
+      processStep: -1
     }
   }
 
   public componentDidMount() {
     console.log('CORE mounted')
+  }
+
+  private finishProcess = () => {
+    console.log('FINISH PROCESS')
+    return new Promise<any>((resolve, reject) => {
+      this.setState({ 
+        isLoading: false, 
+        message: '',
+        processId: '',
+        processStep: -1
+      }, () => resolve())
+    })
+  }
+
+  private getProcessMessage = (processId: string, step: number, total: number) =>
+    (processMessages[processId] && processMessages[processId].length >= step) 
+      ? `${step + 1}/${total}<br />${processMessages[processId][step]}`:`Processing...`
+
+  private nextProcessStep = (step: number, id?: string) => {
+    let { processId, processStep } = this.state;
+    console.log('nextProcessStep', processId, id, step, processStep)
+    const _processId = id && processId !== id ? id : processId;
+    const totalStep = processMessages[processId] ? processMessages[processId].length : 0;
+    return new Promise<any>((resolve, reject) => {
+      if (step >= 0) {
+        this.setState({ 
+          isLoading: true, 
+          message: this.getProcessMessage(processId, processStep + step, totalStep),
+          processId: _processId,
+          processStep: processStep + step
+        }, () => resolve())
+      } else {
+        this.finishProcess();
+        resolve();
+      }
+    })
   }
 
   // public toggleModal = async () => {
@@ -220,8 +265,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       }
       console.log('==connectBurner provider', httpProviderURI)
       try {
-        const web3 = await this.burnerWalletConnect.login(httpProviderURI);
-        this.onConnect(web3);
+        const web3 = await this.burnerWalletConnect.login(httpProviderURI, this.nextProcessStep);
+        this.onConnect(web3, true);
       } catch (error) {
         this.onError(error);
       }
@@ -232,6 +277,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
   private connectWallet = async () => {
     console.log('==connectWallet==')
+    this.nextProcessStep(1, 'loginWallet');
     this.web3Connect.toggleModal()
   }
 
@@ -247,20 +293,24 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   //   return !!this.web3;
   // }
 
-  private onConnect = async (web3: Web3) => {
+  private onConnect = async (web3: Web3, isBurner: boolean) => {
     console.log('onConnect')
     // this.web3 = web3;
     web3.eth.getAccounts().then(accounts => {
       console.log('ACCOUNTS', accounts)
-      this.setState({ account: accounts[0], web3 })
+      this.setState({ account: accounts[0], web3, isBurner })
     })
     this.eventManager.trigger("web3connected", web3);
+    this.nextProcessStep(1);
     if (this.oceanOptions && this.oceanOptions.enabled) {
       console.log('OP OPtions', this.oceanOptions.settings)
       provideOcean(web3, this.oceanOptions.settings).then((instance: Ocean) => {
         this.setState({ ocean: instance })
         this.eventManager.trigger("oceanconnected", instance);
-      }).catch((error) => this.onError(error));
+      }).catch((error) => {
+        this.finishProcess();
+        this.onError(error)
+      });
     }
   };
 
@@ -286,9 +336,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   }
 
   public render() {
-
-    console.log('WalletCore state', this.state)
-
     return (
       <Widget.Provider value={this.state}>
         <Modal

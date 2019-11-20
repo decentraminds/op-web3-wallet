@@ -504,6 +504,7 @@ class App extends React.Component<any, any> {
                 <SLanding center>
                   <OPWallet.Button
                     label={!ocean ? "Connect": "Connecting..."}
+                    network="pacific"
                     walletOptions={{
                       portisEnabled: process.env.REACT_APP_PORTIS_APP_ID || false,
                       portisAppId: process.env.REACT_APP_PORTIS_APP_ID,

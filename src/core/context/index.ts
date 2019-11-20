@@ -12,6 +12,7 @@ export const Widget = React.createContext({
         ocn: 0
     },
     network: '',
+    isBurner: false,
     openWalletProvider: () => {
         /* empty */
     },
@@ -30,6 +31,10 @@ export const Widget = React.createContext({
     logout: () => {
     	/* empty */	
     },
-    message: ''
+    nextProcessStep: (step: number, processId?: string) => new Promise((resolve, reject) => {}),
+    message: '',
+    processId: '',
+    processStep: -1,
+
 
 })

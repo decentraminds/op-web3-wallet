@@ -292,9 +292,13 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
     }
 
     componentDidMount = async () => {
-      const account = this.context.account;
-      const boxProfile = account.length > 0 ? await get3boxProfile(account):null;
-      this.setState({ boxProfile })
+      const { account, processId, nextProcessStep, isBurner }  = this.context;
+      if(!isBurner) {
+        nextProcessStep(1, processId);
+        const boxProfile = account.length > 0 ? await get3boxProfile(account):null;
+        this.setState({ boxProfile });
+      }
+      nextProcessStep(-1);
     }
 
     createAccount = () => {
