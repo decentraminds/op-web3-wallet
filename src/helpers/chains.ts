@@ -90,7 +90,8 @@ const supportedChains: IChainData[] = [
     chain_id: 846353,
     network_id: 846353,
     rpc_url: "https://pacific.oceanprotocol.com",
-    subgraph_graphql_endpoint: "http://127.0.0.1:8000/subgraphs/name/santteegt/oceanprotocol-subgraph"
+    subgraph_graphql_endpoint:
+      "http://127.0.0.1:8000/subgraphs/name/santteegt/oceanprotocol-subgraph"
   },
   {
     name: "Spree Testnet (Ocean)",

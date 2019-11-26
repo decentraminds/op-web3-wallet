@@ -26,7 +26,7 @@ export interface IChainData {
   chain_id: number;
   network_id: number;
   rpc_url: string;
-  subgraph_graphql_endpoint?: string
+  subgraph_graphql_endpoint?: string;
 }
 
 export interface IProviderInfo {
