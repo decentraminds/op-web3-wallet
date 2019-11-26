@@ -7,7 +7,12 @@ export const Widget = React.createContext({
     web3: null as any,
     ocean: null as any,
     box: null as any,
+    graphqlClient: null as any,
     balance: {
+        eth: 0,
+        ocn: 0
+    },
+    mkplBalance: {
         eth: 0,
         ocn: 0
     },

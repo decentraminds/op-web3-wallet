@@ -8,7 +8,7 @@ const supportedChains: IChainData[] = [
     network: "mainnet",
     chain_id: 1,
     network_id: 1,
-    rpc_url: "https://mainnet.infura.io/"
+    rpc_url: "https://mainnet.infura.io/efe2d9ee8dd74c9b87b6c9e65bc785d7"
   },
   {
     name: "Ethereum Ropsten",
@@ -77,28 +77,38 @@ const supportedChains: IChainData[] = [
     name: "xDAI Chain",
     short_name: "xdai",
     chain: "xDAI",
-    network: "mainnet",
+    network: "xdai",
     chain_id: 100,
-    network_id: 1,
+    network_id: 100,
     rpc_url: "https://dai.poa.network"
   },
   {
-    name: "Pacific (ocean)",
+    name: "Pacific (Ocean)",
     short_name: "eth",
     chain: "PETH",
     network: "pacific",
     chain_id: 846353,
     network_id: 846353,
-    rpc_url: "https://pacific.oceanprotocol.com"
+    rpc_url: "https://pacific.oceanprotocol.com",
+    subgraph_graphql_endpoint: "http://127.0.0.1:8000/subgraphs/name/santteegt/oceanprotocol-subgraph"
   },
   {
-    name: "Spree Testnet",
+    name: "Spree Testnet (Ocean)",
     short_name: "spree",
     chain: "SETH",
     network: "spree",
     chain_id: 8996,
     network_id: 8996,
     rpc_url: "http://0.0.0.0:8545"
+  },
+  {
+    name: "Nile Testnet (Ocean)",
+    short_name: "nile",
+    chain: "NETH",
+    network: "nile",
+    chain_id: 8995,
+    network_id: 8995,
+    rpc_url: "https://nile.dev-ocean.com"
   },
   {
     name: "Unknown",

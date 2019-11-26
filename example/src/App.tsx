@@ -511,7 +511,7 @@ class App extends React.Component<any, any> {
                       torusEnabled: true
                     }}
                     oceanOptions={{
-                      enabled: false,
+                      enabled: true,
                       settings: opOptions
                     }}
                     onWeb3Connected={(provider: any) => {

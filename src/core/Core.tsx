@@ -4,7 +4,8 @@ import { Ocean } from '@oceanprotocol/squid';
 import Web3Connect from "web3connect";
 import Portis from "@portis/web3";
 import Torus from "@toruslabs/torus-embed";
-import { provideOcean } from "./ocean";
+import ApolloClient, { InMemoryCache } from 'apollo-boost'
+import { provideOcean, getBalancefromOceanNetwork } from "./ocean";
 import BurnerWalletProvider  from './providers/BurnerWalletProvider';
 import supportedChains from '../helpers/chains';
 import processMessages from '../helpers/messages';
@@ -40,7 +41,9 @@ interface ICoreState {
   web3: Web3 | undefined
   ocean: Ocean | undefined
   box: any | undefined
+  graphqlClient: any | undefined
   balance: any
+  mkplBalance: any
   network: string
   isBurner: boolean
   openWalletProvider: () => void
@@ -65,6 +68,10 @@ const INITIAL_WALLET_STATE = {
   ocean: undefined,
   box: undefined,
   balance: {
+      eth: 0,
+      ocn: 0
+  },
+  mkplBalance: {
       eth: 0,
       ocn: 0
   },
@@ -132,6 +139,17 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       // Default network for burner wallet
       this.network = 'local';
     }
+    // get subgraph config
+    const chain = supportedChains.find((chain) => chain.network === this.network);
+    let graphqlClient;
+    if (chain && chain.subgraph_graphql_endpoint) {
+      console.log("SUBGRAPH enabled",  chain.subgraph_graphql_endpoint)
+      graphqlClient = new ApolloClient({
+        uri: chain.subgraph_graphql_endpoint,
+        cache: new InMemoryCache(),
+      });
+    }
+
     // get burner wallet provider
     this.burnerWalletConnect = new BurnerWalletProvider(WEB3_WALLET_MODAL_ID);
     // }
@@ -172,7 +190,12 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       web3: undefined,
       ocean: undefined,
       box: undefined,
+      graphqlClient: graphqlClient ? graphqlClient:undefined,
       balance: {
+          eth: 0,
+          ocn: 0
+      },
+      mkplBalance: {
           eth: 0,
           ocn: 0
       },
@@ -201,7 +224,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   }
 
   public componentDidMount() {
-    console.log('CORE mounted')
+    // console.log('CORE mounted')
   }
 
   private finishProcess = () => {
@@ -295,24 +318,36 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
   private onConnect = async (web3: Web3, isBurner: boolean) => {
     console.log('onConnect')
-    // this.web3 = web3;
     web3.eth.getAccounts().then(accounts => {
       console.log('ACCOUNTS', accounts)
-      this.setState({ account: accounts[0], web3, isBurner })
+      this.setState({ account: web3.utils.toChecksumAddress(accounts[0]), web3, isBurner });
+      this.getBalanceOnMainnet(accounts[0]);
     })
     this.eventManager.trigger("web3connected", web3);
     this.nextProcessStep(1);
     if (this.oceanOptions && this.oceanOptions.enabled) {
       console.log('OP OPtions', this.oceanOptions.settings)
       provideOcean(web3, this.oceanOptions.settings).then((instance: Ocean) => {
-        this.setState({ ocean: instance })
-        this.eventManager.trigger("oceanconnected", instance);
+        getBalancefromOceanNetwork(instance).then((balance) => {
+          const { eth, ocn } = balance;
+          console.log('OCN BALANCE', eth, ocn)
+          this.setState({ ocean: instance, mkplBalance: {eth, ocn} })
+          this.eventManager.trigger("oceanconnected", instance);  
+        }).catch(error => console.log('OCN BALANCE ERROR', error));
       }).catch((error) => {
         this.finishProcess();
         this.onError(error)
       });
     }
   };
+
+  private getBalanceOnMainnet = async (account) => {
+    const chain = supportedChains.find((chain) => chain.network == 'mainnet');
+    const web3 = new Web3(chain ? chain.rpc_url : 'http://0.0.0.0:8545');
+    const balance = await web3.eth.getBalance(account, 'latest');
+    console.log('MAINNET BALANCE', balance);
+    this.setState({ balance: { eth: web3.utils.toBN(balance).toNumber(), ocn: 0 }});
+  }
 
   // private onClose = async () => {
   //   console.log('onClose', this.show)

@@ -12,6 +12,7 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 import '../assets/style.css'
 import { Widget } from '../core/context';
 import { get3boxProfile } from '../core/3box';
+import { getAccountTotalAssets, getAssetsConsumed } from '../core/ocean';
 import Tool from './Tool';
 // @ts-ignore
 import NoProfile from "../assets/noProfile.png";
@@ -90,7 +91,7 @@ class WalletScreen extends React.Component<any, any> {
   render() {
     const { navigation, screenProps } = this.props
     console.log('WALLETSCREEN screenProps', screenProps)
-    const { account } = screenProps.context;
+    const { account, balance, mkplBalance } = screenProps.context;
     // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
     const { name, emoji, employer, location, image, job } = screenProps.boxProfile;
     const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : NoProfile
@@ -128,12 +129,12 @@ class WalletScreen extends React.Component<any, any> {
               </div>
               <div className="row">
                 <div className="label">Network:</div>
-                <div className="value">Ethereum (Mainnet)<br />10.00 ETH / 100.99 OCN</div>
+                <div className="value">Ethereum (Mainnet)<br />{balance.eth} ETH / {balance.ocn} OCEAN</div>
                 <div className="action"><FontAwesomeIcon icon="caret-right" /></div>
               </div>
               <div className="row">
                 <div className="label">Ocean Network:</div>
-                <div className="value">Pacific<br />10.00 POA / 100.99 OCN</div>
+                <div className="value">Pacific<br />{mkplBalance.eth} PETH / {mkplBalance.ocn} OCN</div>
                 <div className="action"><FontAwesomeIcon icon="caret-right" /></div>
               </div>
               <div className="row">
@@ -146,15 +147,44 @@ class WalletScreen extends React.Component<any, any> {
 }
 
 
-class ProfileScreen extends React.Component<any, any> {
+interface IProfileScreenState {
+  assets: Array<any>
+  totalAssets: number
+  consumedAssets: number
+}
+
+class ProfileScreen extends React.Component<any, IProfileScreenState> {
 
     navigationOptions = {
       title: "Wallet",
       linkName: "Wallet Page"
     };
 
+    state = {
+      assets: [],
+      totalAssets: -1,
+      consumedAssets: -1
+
+    }
+
+    componentDidMount() {
+      const { account, ocean, graphqlClient } = this.props.screenProps.context;
+      if (ocean) {
+        getAccountTotalAssets(ocean, account, graphqlClient).then(
+          (totalAssets) => this.setState({ totalAssets }));
+
+        if (graphqlClient) {
+          getAssetsConsumed(ocean, account, graphqlClient)
+            .then((assets) => this.setState({ consumedAssets: assets.length }))
+            .catch((error) => console.log('Error with graphql', error));
+        }
+      }
+        
+    }
+
     render() {
         const { navigation, screenProps } = this.props;
+        const { totalAssets, consumedAssets } = this.state;
         const { account } = screenProps.context;
         const { name, description, emoji, employer, location, image, job } = screenProps.boxProfile;
         const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : NoProfile
@@ -189,9 +219,9 @@ class ProfileScreen extends React.Component<any, any> {
                         }
                         </div>
                         <div className="row counters">
-                            <p><span className="number">10</span>Datasets</p>
-                            <p><span className="number">100</span>Followers</p>
-                            <p><span className="number">100</span>Following</p>
+                            <p><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</p>
+                            <p><span className="number">{consumedAssets >= 0 ? consumedAssets.toString():'--'}</span>Datasets Consumed</p>
+                            <p><span className="number">{'--'}</span>Following Groups</p>
                         </div>
                         <div className="row">
                         <p className="desc">{description || "Empty Bio"}</p>

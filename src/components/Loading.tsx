@@ -17,8 +17,8 @@ class Loading extends React.Component<any, any> {
     }
 
     componentDidMount() {
-        const { setLoading } = this.props;
-        setTimeout(() => setLoading(false), 1500)
+        // const { setLoading } = this.props;
+        // setTimeout(() => setLoading(false), 1500)
     }
 
     render() {
