@@ -88,13 +88,13 @@ export const getAccountTotalAssets = (
       } catch (error) {
         console.log("Error with graphql", error);
         getDIDRegistryEvents(ocean, account)
-        .then((events) => resolve(events.length))
-        .catch((error) => reject(error));
+          .then(events => resolve(events.length))
+          .catch(error => reject(error));
       }
     } else {
       getDIDRegistryEvents(ocean, account)
-        .then((events) => resolve(events.length))
-        .catch((error) => reject(error));
+        .then(events => resolve(events.length))
+        .catch(error => reject(error));
     }
   });
 
@@ -129,14 +129,14 @@ export const getAssetsByAccount = (
         console.log("Error with graphql", error);
         // TODO: await ocean.assets.resolve(`did:op:${event.id.substring(2)}`)
         getDIDRegistryEvents(ocean, account)
-          .then((events) => resolve(events.data.didregistries))
-          .catch((error) => reject(error));
+          .then(events => resolve(events.data.didregistries))
+          .catch(error => reject(error));
       }
     } else {
       // TODO: await ocean.assets.resolve(`did:op:${event.id.substring(2)}`)
       getDIDRegistryEvents(ocean, account)
-        .then((events) => resolve(events.data.didregistries))
-        .catch((error) => reject(error));
+        .then(events => resolve(events.data.didregistries))
+        .catch(error => reject(error));
     }
   });
 

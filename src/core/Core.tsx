@@ -355,8 +355,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         }).catch(error => console.log('OCN BALANCE ERROR', error));
       }).catch((error) => {
         this.finishProcess();
-        this.onError(error)
+        this.onError(error);
       });
+    } else {
+      this.finishProcess();
     }
   };
 
