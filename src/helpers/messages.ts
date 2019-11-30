@@ -11,6 +11,9 @@ const processMessages = {
     "<br />Connecting to the Network",
     "<br />Connecting to Marketplace Network",
     "<br />Getting 3box Profile"
+  ],
+  toggleUniswap: [
+    "<br />Opening Uniswap Exchange"
   ]
 };
 

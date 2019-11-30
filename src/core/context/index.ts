@@ -36,6 +36,13 @@ export const Widget = React.createContext({
     logout: () => {
     	/* empty */	
     },
+    settings: {
+        renderUniswap: false,
+        tokenAddress: '',
+        toggleUniswap: () => {
+
+        }
+    },
     nextProcessStep: (step: number, processId?: string) => new Promise((resolve, reject) => {}),
     message: '',
     processId: '',

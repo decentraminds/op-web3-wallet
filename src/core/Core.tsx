@@ -11,6 +11,7 @@ import supportedChains from '../helpers/chains';
 import processMessages from '../helpers/messages';
 import { Widget } from './context';
 import Modal from "../components/Modal";
+import UniswapExchange from "../components/UniswapExchange";
 // import { IProviderOptions  IProviderCallback } 
 import { IWalletOptions, OceanOptions }from "../helpers/types";
 // import {
@@ -34,6 +35,12 @@ interface ICoreProps {
   onClose: () => void
 }
 
+interface ISettings {
+  renderUniswap: boolean
+  tokenAddress: string
+  toggleUniswap: () => void
+}
+
 interface ICoreState {
   isLoggedIn: boolean
   isLoading: boolean
@@ -52,6 +59,7 @@ interface ICoreState {
   loginWallet: () => void
   loginBurnerWallet: () => void
   logout: () => void
+  settings: ISettings
   nextProcessStep: (number, string?) => Promise<any>
   message: string
   processId: string
@@ -139,6 +147,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       // Default network for burner wallet
       this.network = 'local';
     }
+    console.log('SELECTED NETWORK', this.network)
     // get subgraph config
     const chain = supportedChains.find((chain) => chain.network === this.network);
     let graphqlClient;
@@ -215,6 +224,11 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       logout: () => {
         console.log('Calling logout')
         this.resetState()
+      },
+      settings: {
+        renderUniswap: false,
+        tokenAddress: '0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359',
+        toggleUniswap: this.toggleUniswap
       },
       nextProcessStep: this.nextProcessStep,
       message: '',
@@ -320,6 +334,11 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     console.log('onConnect')
     web3.eth.getAccounts().then(accounts => {
       console.log('ACCOUNTS', accounts)
+      if (isBurner) {
+        // TODO: inject web3 into the browser
+        // window.ethereum = web3;
+        // window.web3 = web3;
+      }
       this.setState({ account: web3.utils.toChecksumAddress(accounts[0]), web3, isBurner });
       this.getBalanceOnMainnet(accounts[0]);
     })
@@ -349,6 +368,14 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     this.setState({ balance: { eth: web3.utils.toBN(balance).toNumber(), ocn: 0 }});
   }
 
+  private toggleUniswap = async () => {
+    this.nextProcessStep(1, 'toggleUniswap');
+    const { settings } = this.state;
+    settings.renderUniswap = !settings.renderUniswap;
+    console.log('Toggle Uniswap iFrame', settings)
+    this.setState({ settings });
+  }
+
   // private onClose = async () => {
   //   console.log('onClose', this.show)
   //   if (this.show) {
@@ -368,9 +395,11 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     console.log('CALLING resetState')
     // this.updateState({ ...INITIAL_STATE });
     this.setState( INITIAL_WALLET_STATE );
+    this.eventManager.trigger("disconnect");
   }
 
   public render() {
+    const { settings } = this.state;
     return (
       <Widget.Provider value={this.state}>
         <Modal
@@ -378,6 +407,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         resetState={this.resetState}
         lightboxOpacity={this.props.lightboxOpacity}
         />
+
+        {settings.renderUniswap && settings.tokenAddress.length > 0 && (
+          <UniswapExchange tokenAddress={settings.tokenAddress} onLoad={this.finishProcess} />
+        )}
       </Widget.Provider>
     )
   }

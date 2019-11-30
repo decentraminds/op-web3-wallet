@@ -247,14 +247,15 @@ class ToolsScreen extends React.Component<any, any> {
     };
 
     render(){
-        const { navigation, screenProps } = this.props
+        const { navigation, screenProps } = this.props;
+        const { settings } = screenProps.context;
         return (
             <div className="tools">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
                 <div className="row">
                     <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} />
                     <Tool name={"Faucet"} onClick={() => { console.log('pin'); }} />
-                    <Tool name={"Uniswap"} onClick={() => { console.log('pin'); }} />
+                    <Tool name={"Uniswap"} onClick={() => { settings.toggleUniswap() }} />
                     <Tool name={"Airswap Instant"} onClick={() => { console.log('pin'); }} />
                     <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} />
                     <Tool name={"Settings"} onClick={() => { console.log('pin'); }} />
