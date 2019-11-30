@@ -12,7 +12,7 @@ import processMessages from '../helpers/messages';
 import { Widget } from './context';
 import Modal from "../components/Modal";
 import UniswapExchange from "../components/UniswapExchange";
-// import { IProviderOptions  IProviderCallback } 
+// import { IProviderOptions  IProviderCallback }
 import { IWalletOptions, OceanOptions }from "../helpers/types";
 // import {
   // isMobile,
@@ -244,8 +244,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   private finishProcess = () => {
     console.log('FINISH PROCESS')
     return new Promise<any>((resolve, reject) => {
-      this.setState({ 
-        isLoading: false, 
+      this.setState({
+        isLoading: false,
         message: '',
         processId: '',
         processStep: -1
@@ -254,7 +254,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   }
 
   private getProcessMessage = (processId: string, step: number, total: number) =>
-    (processMessages[processId] && processMessages[processId].length >= step) 
+    (processMessages[processId] && processMessages[processId].length >= step)
       ? `${step + 1}/${total}<br />${processMessages[processId][step]}`:`Processing...`
 
   private nextProcessStep = (step: number, id?: string) => {
@@ -264,8 +264,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     const totalStep = processMessages[processId] ? processMessages[processId].length : 0;
     return new Promise<any>((resolve, reject) => {
       if (step >= 0) {
-        this.setState({ 
-          isLoading: true, 
+        this.setState({
+          isLoading: true,
           message: this.getProcessMessage(processId, processStep + step, totalStep),
           processId: _processId,
           processStep: processStep + step
@@ -307,7 +307,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       } catch (error) {
         this.onError(error);
       }
-      
+
     }
     // this.onError(new Error("test error"))
   }
@@ -351,7 +351,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
           const { eth, ocn } = balance;
           console.log('OCN BALANCE', eth, ocn)
           this.setState({ ocean: instance, mkplBalance: {eth, ocn} })
-          this.eventManager.trigger("oceanconnected", instance);  
+          this.eventManager.trigger("oceanconnected", instance);
         }).catch(error => console.log('OCN BALANCE ERROR', error));
       }).catch((error) => {
         this.finishProcess();
@@ -371,8 +371,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   }
 
   private toggleUniswap = async () => {
-    this.nextProcessStep(1, 'toggleUniswap');
     const { settings } = this.state;
+    if(!settings.renderUniswap) this.nextProcessStep(1, 'toggleUniswap');
     settings.renderUniswap = !settings.renderUniswap;
     console.log('Toggle Uniswap iFrame', settings)
     this.setState({ settings });
@@ -411,7 +411,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         />
 
         {settings.renderUniswap && settings.tokenAddress.length > 0 && (
-          <UniswapExchange tokenAddress={settings.tokenAddress} onLoad={this.finishProcess} />
+          <UniswapExchange tokenAddress={settings.tokenAddress} onLoad={this.finishProcess} onClose={this.toggleUniswap} />
         )}
       </Widget.Provider>
     )

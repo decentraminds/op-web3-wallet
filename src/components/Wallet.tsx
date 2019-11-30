@@ -179,7 +179,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
             .catch((error) => console.log('Error with graphql', error));
         }
       }
-        
+
     }
 
     render() {
@@ -253,12 +253,12 @@ class ToolsScreen extends React.Component<any, any> {
             <div className="tools">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
                 <div className="row">
-                    <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} />
-                    <Tool name={"Faucet"} onClick={() => { console.log('pin'); }} />
-                    <Tool name={"Uniswap"} onClick={() => { settings.toggleUniswap() }} />
-                    <Tool name={"Airswap Instant"} onClick={() => { console.log('pin'); }} />
-                    <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} />
-                    <Tool name={"Settings"} onClick={() => { console.log('pin'); }} />
+                    <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} disabled={true}/>
+                    <Tool name={"Faucet"} onClick={() => { console.log('pin'); }} disabled={false}/>
+                    <Tool name={"Uniswap"} onClick={() => { settings.toggleUniswap() }} disabled={false}/>
+                    <Tool name={"Airswap Instant"} onClick={() => { console.log('pin'); }} disabled={false}/>
+                    <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} disabled={false}/>
+                    <Tool name={"Settings"} onClick={() => { console.log('pin'); }} disabled={false}/>
                 </div>
             </div>
         );
@@ -316,8 +316,8 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
 
     public static contextType = Widget
 
-    state: IWalletState = { 
-      hasAccount: false, 
+    state: IWalletState = {
+      hasAccount: false,
       canEdit: false,
       boxProfile: {}
     }
@@ -346,12 +346,12 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
         const { onLogOut } = this.props;
         const { boxProfile } = this.state;
         return (
-            <AppContainer screenProps={{ 
+            <AppContainer screenProps={{
               hasAccount: this.state.hasAccount,
-              logOut: onLogOut, createAccount: 
-              this.createAccount, 
-              copied: false, 
-              canEdit: this.state.canEdit, 
+              logOut: onLogOut, createAccount:
+              this.createAccount,
+              copied: false,
+              canEdit: this.state.canEdit,
               setEdit: this.setEdit,
               context: this.context,
               boxProfile

@@ -88,17 +88,22 @@ const STool = styled.div`
   }
 `;
 
+const disabledStyles: React.CSSProperties = {
+    cursor: 'default',
+    opacity: 0.5
+}
 
 interface IToolProps {
   name: string | null;
   onClick: () => void;
+  disabled: boolean | null;
 }
 
 const Tool = (props: IToolProps) => {
-  const { name, onClick } = props;
+  const { name, onClick, disabled } = props;
   const toolInfo = getToolInfoByName(name);
   return (
-    <STool onClick={onClick} >
+    <STool onClick={!disabled ? onClick: undefined } style={disabled ? disabledStyles: undefined }>
       <SToolContainer>
         <SSIcon>
           <img src={toolInfo.logo} alt={toolInfo.name} />

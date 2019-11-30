@@ -3,6 +3,7 @@ import * as React from "react";
 interface IUniswapProps {
 	tokenAddress: string
 	onLoad: () => void
+	onClose: () => void
 }
 
 interface IUniswapState {
@@ -24,19 +25,38 @@ class UniswapExchange extends React.Component<IUniswapProps, IUniswapState> {
 	    borderRadius: '10px',
 	    maxWidth: '500px',
 	    minWidth: '250px',
-	  }
-	
+	}
+
+	boxStyles: React.CSSProperties = {
+		position: 'absolute',
+		top: '0',
+		width: '100%',
+		margin: '0 auto',
+		height: '100%'
+	}
+
+	closeStyles: React.CSSProperties = {
+	    position: 'absolute',
+		right: 'calc((100vw - 500px) / 2 - 15px)',
+		top: '10px',
+		cursor: 'pointer',
+		zIndex: 2
+	}
+
 	public render() {
-		const { tokenAddress, onLoad } = this.props;
+		const { tokenAddress, onLoad, onClose } = this.props;
 		return (
-			<iframe
-			  src={`https://uniswap.exchange/swap?outputCurrency=${tokenAddress}`}
-			  height="620px"
-			  width="100%"
-			  style={this.styles}
-			  id="uniswap-iframe"
-			  onLoad={() => onLoad()}
-			/>
+			<div style={this.boxStyles}>
+				<a onClick={() => onClose()} style={this.closeStyles}>X</a>
+				<iframe
+				  src={`https://uniswap.exchange/swap?outputCurrency=${tokenAddress}`}
+				  height="620px"
+				  width="100%"
+				  style={this.styles}
+				  id="uniswap-iframe"
+				  onLoad={() => onLoad()}
+				/>
+			</div>
 		)
 
 	}
