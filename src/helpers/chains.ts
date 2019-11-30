@@ -100,7 +100,9 @@ const supportedChains: IChainData[] = [
     network: "spree",
     chain_id: 8996,
     network_id: 8996,
-    rpc_url: "http://0.0.0.0:8545"
+    rpc_url: "http://0.0.0.0:8545",
+    subgraph_graphql_endpoint:
+      "http://127.0.0.1:8000/subgraphs/name/santteegt/oceanprotocol-subgraph"
   },
   {
     name: "Nile Testnet (Ocean)",
@@ -118,7 +120,9 @@ const supportedChains: IChainData[] = [
     network: "local",
     chain_id: -1,
     network_id: -1,
-    rpc_url: "http://0.0.0.0:8545"
+    rpc_url: "http://0.0.0.0:8545",
+    subgraph_graphql_endpoint:
+      "http://127.0.0.1:8000/subgraphs/name/santteegt/oceanprotocol-subgraph"
   }
 ];
 
