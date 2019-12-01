@@ -1,3 +1,5 @@
+import { DDO } from "@oceanprotocol/squid";
+
 export interface IWalletOptions {
   portisEnabled?: boolean;
   portisAppId?: string;
@@ -27,6 +29,21 @@ export interface IChainData {
   network_id: number;
   rpc_url: string;
   subgraph_graphql_endpoint?: string;
+}
+
+export interface AquariusSearchQuery {
+  text?: string
+  offset?: number
+  page?: number
+  query: { [property: string]: string | number | string[] | number[] }
+  sort?: { [jsonPath: string]: number }
+}
+
+export interface AquariusQueryResult {
+  results: Array<DDO>
+  page: number
+  totalPages: number
+  totalResults: number
 }
 
 export interface IProviderInfo {

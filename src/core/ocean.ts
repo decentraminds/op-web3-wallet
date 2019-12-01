@@ -1,10 +1,8 @@
-import {
-  Ocean, // DDO,
-  Logger
-} from "@oceanprotocol/squid";
+import { Ocean, DDO, Logger } from "@oceanprotocol/squid";
+import axios from "axios";
 import Web3 from "web3";
 import { gql } from "apollo-boost";
-import { IOPSettings } from "../helpers/types";
+import { IOPSettings, AquariusSearchQuery, AquariusQueryResult } from "../helpers/types";
 
 export async function provideOcean(web3Provider: Web3, opts: IOPSettings) {
   const config = {
@@ -165,3 +163,44 @@ export const getAssetsConsumed = async (
     throw new Error(error);
   }
 };
+
+
+// ============= Aquarius ============= //
+const apiPath = '/api/v1/aquarius/assets/ddo';
+
+const transformResult = (
+  {
+      results,
+      page,
+      total_pages: totalPages,
+      total_results: totalResults
+  }: any = {
+      result: [],
+      page: 0,
+      total_pages: 0,
+      total_results: 0
+  }
+):AquariusQueryResult => {
+  return {
+      results: (results || []).map(ddo => new DDO(ddo as DDO)),
+      page,
+      totalPages,
+      totalResults
+  }
+}
+
+export const queryMetadata = (query: AquariusSearchQuery, oceanOpts: IOPSettings) =>
+  new Promise<AquariusQueryResult>(async (resolve, reject) => {
+    axios.post(`${oceanOpts.aquariusUri}${apiPath}/query`, query)
+      .then((response: any) => {
+        resolve(transformResult(...response.data));
+      }).catch(error => reject(error));
+  })
+
+export const retrieveDDO = (did: string, oceanOpts: IOPSettings) =>
+  new Promise<DDO>(async (resolve, reject) => {
+    axios.get(`${oceanOpts.aquariusUri}${apiPath}/${did}`)
+      .then((response: any) => {
+        resolve(new DDO(response.data) as DDO);
+      }).catch(error => reject(error));
+  })
