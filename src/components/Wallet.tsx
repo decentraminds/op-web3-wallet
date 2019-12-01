@@ -8,7 +8,8 @@ import { createBrowserApp } from "@react-navigation/web";
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTools, faUserCircle, faWallet, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { CopyToClipboard } from 'react-copy-to-clipboard';
+// import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { EthAddress } from "rimble-ui";
 import '../assets/style.css'
 import { Widget } from '../core/context';
 import { get3boxProfile } from '../core/3box';
@@ -116,7 +117,8 @@ class WalletScreen extends React.Component<any, any> {
         <div className="info-content-area">
               <div className="row address">
                 <div className="label">Address:</div>
-                <div className="value">
+                <EthAddress address={account} />
+                {/* <div className="value">
                     <CopyToClipboard text={account}
                       onCopy={ () => { screenProps.copied = true; }  }>
                         <div>
@@ -125,7 +127,7 @@ class WalletScreen extends React.Component<any, any> {
                         </div>
                     </CopyToClipboard>
                 </div>
-                <div className="action"></div>
+                <div className="action"></div> */}
               </div>
               <div className="row">
                 <div className="label">Network:</div>

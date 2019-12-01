@@ -93,6 +93,7 @@
     "react": "^16.11.0",
     "react-copy-to-clipboard": "^5.0.1",
     "react-dom": "^16.8.6",
+    "rimble-ui": "^0.11.1",
     "style-loader": "^1.0.0",
     "styled-components": "4.2.0",
     "tslib": "^1.10.0",
