@@ -12,6 +12,6 @@ export default {
   ...utils,
   ...types,
   OceanUtils: {
-  	...ocean
+    ...ocean
   }
 };

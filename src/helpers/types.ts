@@ -32,18 +32,18 @@ export interface IChainData {
 }
 
 export interface AquariusSearchQuery {
-  text?: string
-  offset?: number
-  page?: number
-  query: { [property: string]: string | number | string[] | number[] }
-  sort?: { [jsonPath: string]: number }
+  text?: string;
+  offset?: number;
+  page?: number;
+  query: { [property: string]: string | number | string[] | number[] };
+  sort?: { [jsonPath: string]: number };
 }
 
 export interface AquariusQueryResult {
-  results: Array<DDO>
-  page: number
-  totalPages: number
-  totalResults: number
+  results: Array<DDO>;
+  page: number;
+  totalPages: number;
+  totalResults: number;
 }
 
 export interface IProviderInfo {
