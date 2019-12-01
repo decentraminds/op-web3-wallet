@@ -9,7 +9,7 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTools, faUserCircle, faWallet, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 // import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { EthAddress } from "rimble-ui";
+import { EthAddress, Avatar } from "rimble-ui";
 import '../assets/style.css'
 import { Widget } from '../core/context';
 import { get3boxProfile } from '../core/3box';
@@ -105,7 +105,7 @@ class WalletScreen extends React.Component<any, any> {
         <div className="profile-content-area">
           <div className="row user-info">
               <a className="hover-prof" onClick={() => navigation.navigate('ProfileScreen')}>
-                  <img src={profileImg} />
+                  <Avatar src={profileImg} size="70px"/>
               </a>
               <div className="info">
                 <p>{fullName}</p>
@@ -117,7 +117,7 @@ class WalletScreen extends React.Component<any, any> {
         <div className="info-content-area">
               <div className="row address">
                 <div className="label">Address:</div>
-                <EthAddress address={account} />
+                <EthAddress address={account} className="ethaddress"/>
                 {/* <div className="value">
                     <CopyToClipboard text={account}
                       onCopy={ () => { screenProps.copied = true; }  }>
@@ -204,7 +204,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                 <div className="profile-content-area">
                     <div className="row user-info">
                         <a className="hover-text" href={`https://3box.io/${account}`} target="_blank">
-                            <img src={profileImg} />
+                            <Avatar src={profileImg} size="70px"/>
                         </a>
                         { !screenProps.canEdit ?
                             <div className="info">

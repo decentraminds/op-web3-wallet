@@ -97,6 +97,9 @@ const SClose = styled.a`
   right: 10px;
   color: #fff;
   margin: 8px auto;
+  border: 1px solid #fff;
+  padding: 0 5px;
+  border-radius: 5px;
 
   &:hover {
       color: #fff;
@@ -281,7 +284,7 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
           >
             <SHeader>powered by <span className="logo">DECENTRAMINDS.ai</span></SHeader>
             <SClose onClick={onClose} href={"#"}>X</SClose>
-            {this.context.isLoading && (<Spinner message={this.context.message} />)} 
+            {this.context.isLoading && (<Spinner message={this.context.message} />)}
             <div style={{'display': this.context.isLoading ? 'none':'block'}}>
             {!this.context.web3 ? (
                 <Providers onLogIn={this.logIn} connectBurner={this.context.loginBurnerWallet} connectWallet={this.context.loginWallet}/>

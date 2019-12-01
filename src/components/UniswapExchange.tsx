@@ -37,10 +37,14 @@ class UniswapExchange extends React.Component<IUniswapProps, IUniswapState> {
 
 	closeStyles: React.CSSProperties = {
 	    position: 'absolute',
-		right: 'calc((100vw - 500px) / 2 - 15px)',
-		top: '10px',
+		right: 'calc((100vw - 500px) / 2 - 25px)',
+		top: '1.5rem',
 		cursor: 'pointer',
-		zIndex: 2
+		zIndex: 2,
+		color: '#fff',
+		border: '1px solid #fff',
+		borderRadius: '5px',
+		padding: '0px 5px'
 	}
 
 	public render() {

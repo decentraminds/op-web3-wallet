@@ -161,6 +161,12 @@
     float: left;
 }
 
+.info-content-area .address .ethaddress input {
+    padding: 10px 5rem 10px 10px;
+    font-size: 9px;
+    height: 2.5rem;
+}
+
 .user-info {
     padding: 10px 15px;
 }
@@ -173,11 +179,16 @@
     cursor: pointer;
 }
 
+.user-info .hover-text:hover,
+.user-info .hover-prof:hover {
+    transform: none;
+}
+
 .user-info .hover-text:hover::after,
 .user-info .hover-prof:hover::after {
     content: 'OPEN \A 3BOX';
     position: absolute;
-    bottom: 4px;
+    bottom: 0px;
     line-height: 15px;
     font-weight: 600;
     color: #fff;
@@ -192,7 +203,7 @@
 
 .user-info .hover-prof:hover::after {
     content: 'PROFILE';
-    line-height: 24px;
+    line-height: 30px;
 }
 
 .user-info .info {
