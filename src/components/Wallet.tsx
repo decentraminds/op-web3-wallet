@@ -240,19 +240,53 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
 
 }
 
+interface IToolScreenState {
+  page: string
+}
 
-class ToolsScreen extends React.Component<any, any> {
+class ToolsScreen extends React.Component<any, IToolScreenState> {
 
     navigationOptions = {
       title: "Wallet",
       linkName: "Wallet Page"
     };
 
-    render(){
+    state = {
+      page: ''
+    }
+
+    toggleSettingsPage = (page: string) => this.setState({ page })
+
+    showScreen = () => {
+      const { page } = this.state
+      switch(page) {
+        case 'settings':
+          return (
+              <div className="settings">
+                <div className="top">
+                  <a className="btn logout-btn" onClick={() => { this.toggleSettingsPage('') } }>Back</a>
+                </div>
+                <h3>Settings Page</h3>
+              </div>
+            )
+        default:
+          return (
+              <div>
+                <h3>ERROR</h3>
+              </div>
+            )
+      }
+
+    }
+
+    render() {
         const { navigation, screenProps } = this.props;
         const { settings } = screenProps.context;
+        const { page } = this.state
         return (
-            <div className="tools">
+          <>
+            {page ? this.showScreen():(
+              <div className="tools">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
                 <div className="row">
                     <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} disabled={true}/>
@@ -260,9 +294,11 @@ class ToolsScreen extends React.Component<any, any> {
                     <Tool name={"Uniswap"} onClick={() => { settings.toggleUniswap() }} disabled={false}/>
                     <Tool name={"Airswap Instant"} onClick={() => { console.log('pin'); }} disabled={false}/>
                     <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} disabled={false}/>
-                    <Tool name={"Settings"} onClick={() => { console.log('pin'); }} disabled={false}/>
+                    <Tool name={"Settings"} onClick={() => { this.toggleSettingsPage('settings') }} disabled={false}/>
                 </div>
-            </div>
+              </div>  
+            )}
+          </>
         );
     }
 
