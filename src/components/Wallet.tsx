@@ -9,14 +9,12 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTools, faUserCircle, faWallet, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 // import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { EthAddress, Avatar } from "rimble-ui";
+import { EthAddress, Avatar, Blockie, Field, Input, Select } from "rimble-ui";
 import '../assets/style.css'
 import { Widget } from '../core/context';
 import { get3boxProfile } from '../core/3box';
 import { getAccountTotalAssets, getAssetsConsumed } from '../core/ocean';
 import Tool from './Tool';
-// @ts-ignore
-import NoProfile from "../assets/noProfile.png";
 // @ts-ignore
 import Copy from "../assets/copy.png";
 
@@ -95,7 +93,8 @@ class WalletScreen extends React.Component<any, any> {
     const { account, balance, mkplBalance } = screenProps.context;
     // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
     const { name, emoji, employer, location, image, job } = screenProps.boxProfile;
-    const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : NoProfile
+    const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
+    const avatarClass = (image && image.length > 0) ? 'hover-prof' : 'hover-none';
 
     const fullName = `${name || "John D. Doe"} ${emoji || ""}`
 
@@ -104,8 +103,9 @@ class WalletScreen extends React.Component<any, any> {
         <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
         <div className="profile-content-area">
           <div className="row user-info">
-              <a className="hover-prof" onClick={() => navigation.navigate('ProfileScreen')}>
-                  <Avatar src={profileImg} size="70px"/>
+              <a className={avatarClass} onClick={() => navigation.navigate('ProfileScreen')}>
+                {(image && image.length > 0) ? (<Avatar src={profileImg} size="70px"/>):(<Blockie opts={{seed: account, color: "#dfe", bgcolor: "#a71", size: 15, scale: 5, spotcolor: "#000"}} />)}
+
               </a>
               <div className="info">
                 <p>{fullName}</p>
@@ -189,7 +189,8 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
         const { totalAssets, consumedAssets } = this.state;
         const { account } = screenProps.context;
         const { name, description, emoji, employer, location, image, job } = screenProps.boxProfile;
-        const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : NoProfile
+        const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
+        const avatarClass = (image && image.length > 0) ? 'hover-text' : 'hover-none';
 
         const fullName = `${name || "John Doe"} ${emoji || ""}`
         //console.log('screenProps in ProfileScreen', screenProps)
@@ -203,8 +204,8 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                 </div>
                 <div className="profile-content-area">
                     <div className="row user-info">
-                        <a className="hover-text" href={`https://3box.io/${account}`} target="_blank">
-                            <Avatar src={profileImg} size="70px"/>
+                        <a className={avatarClass} href={`https://3box.io/${account}`} target="_blank">
+                            {(image && image.length > 0) ? (<Avatar src={profileImg} size="70px"/>):(<Blockie opts={{seed: account, color: "#dfe", bgcolor: "#a71", size: 15, scale: 5, spotcolor: "#000"}} />)}
                         </a>
                         { !screenProps.canEdit ?
                             <div className="info">
@@ -264,9 +265,45 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
           return (
               <div className="settings">
                 <div className="top">
-                  <a className="btn logout-btn" onClick={() => { this.toggleSettingsPage('') } }>Back</a>
+                  <a className="btn back-btn" onClick={() => { this.toggleSettingsPage('') } }>Back</a>
                 </div>
                 <h3>Settings Page</h3>
+                <Field label="Marketplace ID:">
+                  <Input type="text" disabled={true} required={true} placeholder="3246546721314" />
+                </Field>
+                <Field label="Ethereum Network:">
+                <Select required={true}
+                  options={[
+                    { value: "", label: "" },
+                    { value: "eth", label: "Ethereum" },
+                    { value: "btc", label: "Bitcoin" },
+                    { value: "gno", label: "Gnosis" },
+                    { value: "gnt", label: "Golem" },
+                    { value: "rep", label: "Augur" }
+                  ]}
+                />
+                </Field>
+                <Field label="Ocean Network:">
+                <Select required={true}
+                  options={[
+                    { value: "", label: "" },
+                    { value: "eth", label: "Ethereum" },
+                    { value: "btc", label: "Bitcoin" },
+                    { value: "gno", label: "Gnosis" },
+                    { value: "gnt", label: "Golem" },
+                    { value: "rep", label: "Augur" }
+                  ]}
+                />
+                </Field>
+                <Field label="Pay with DAI">
+                    <label className="switch">
+                        <input type="checkbox" />
+                        <span className="slider"></span>
+                    </label>
+                </Field>
+                <div className="bottom">
+                    <a className="btn">Update Settings</a>
+                </div>
               </div>
             )
         default:
@@ -296,7 +333,7 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
                     <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} disabled={false}/>
                     <Tool name={"Settings"} onClick={() => { this.toggleSettingsPage('settings') }} disabled={false}/>
                 </div>
-              </div>  
+              </div>
             )}
           </>
         );
