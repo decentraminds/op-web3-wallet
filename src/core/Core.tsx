@@ -6,6 +6,7 @@ import Portis from "@portis/web3";
 import Torus from "@toruslabs/torus-embed";
 import ApolloClient, { InMemoryCache } from 'apollo-boost'
 import { provideOcean, getBalancefromOceanNetwork } from "./ocean";
+import BoxUtils from './3box';
 import BurnerWalletProvider  from './providers/BurnerWalletProvider';
 import supportedChains from '../helpers/chains';
 import processMessages from '../helpers/messages';
@@ -25,6 +26,7 @@ import EventManager from "./events";
 const WEB3_WALLET_MODAL_ID = "OCEAN_WALLET_MODAL_ID";
 
 interface ICoreProps {
+  mkplId: string
   network?: string
   modal?: boolean
   lightboxOpacity: number
@@ -33,6 +35,7 @@ interface ICoreProps {
   oceanOptions: OceanOptions
   eventManager: EventManager
   onClose: () => void
+  injectMethods: (state: any, inject?: boolean) => Promise<void>
 }
 
 interface ISettings {
@@ -42,12 +45,14 @@ interface ISettings {
 }
 
 interface ICoreState {
+  mkplId: string
   isLoggedIn: boolean
   isLoading: boolean
   account: string
   web3: Web3 | undefined
   ocean: Ocean | undefined
   box: any | undefined
+  space: any | undefined
   graphqlClient: any | undefined
   balance: any
   mkplBalance: any
@@ -59,6 +64,8 @@ interface ICoreState {
   loginWallet: () => void
   loginBurnerWallet: () => void
   logout: () => void
+  setBoxInstance: (box: any) => void
+  updateState: (state: any) => void
   settings: ISettings
   nextProcessStep: (number, string?) => Promise<any>
   message: string
@@ -193,12 +200,14 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
     // this.renderModal();
     this.state = {
+      mkplId: props.mkplId,
       isLoggedIn: false,
       isLoading: false,
       account: '',
       web3: undefined,
       ocean: undefined,
       box: undefined,
+      space: undefined,
       graphqlClient: graphqlClient ? graphqlClient:undefined,
       balance: {
           eth: 0,
@@ -225,6 +234,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         console.log('Calling logout')
         this.resetState()
       },
+      setBoxInstance: this.setBoxInstance.bind(this),
+      updateState: this.updateState,
       settings: {
         renderUniswap: false,
         tokenAddress: '0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359',
@@ -235,6 +246,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       processId: '',
       processStep: -1
     }
+
+    props.injectMethods({
+      openBox: this.openBox
+    }, true)
   }
 
   public componentDidMount() {
@@ -362,6 +377,11 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     }
   };
 
+  private setBoxInstance = (box) => {
+    this.setState({ box });
+    this.eventManager.trigger("boxconnected", box);
+  }
+
   private getBalanceOnMainnet = async (account) => {
     const chain = supportedChains.find((chain) => chain.network == 'mainnet');
     const web3 = new Web3(chain ? chain.rpc_url : 'http://0.0.0.0:8545');
@@ -386,18 +406,59 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   //   this.eventManager.trigger("close");
   // };
 
-  // private updateState = async (state: any) => {
-  //   Object.keys(state).forEach(key => {
-  //     this[key] = state[key];
-  //   });
-  //   await window.updateOceanWalletModal(state);
-  // };
+  private updateState = async (state: any) => {
+    this.setState({ ...state });
+    // Object.keys(state).forEach(key => {
+    //   this[key] = state[key];
+    // });
+    // await window.updateOceanWalletModal(state);
+  };
 
   private resetState = () => {
     console.log('CALLING resetState')
     // this.updateState({ ...INITIAL_STATE });
     this.setState( INITIAL_WALLET_STATE );
     this.eventManager.trigger("disconnect");
+  }
+
+  ////////////////////////////////
+  ////
+  ////  3box processes
+  ////
+  ///////////////////////////////
+
+  public openBox = async () => {
+    const { mkplId, account, web3, box, space } = this.state;
+    try {
+      let rs;
+      if (!box) {
+        console.log('Asking for a 3box instance');
+        this.nextProcessStep(1, 'openBox');
+        rs = await BoxUtils.requestAccessTo3box(account, web3!);
+        this.setState({ box: rs.box });
+        this.nextProcessStep(1, 'openBox');
+        await rs.boxSyncPromise;
+      } else {
+        console.log('You already have a 3box instance!');
+        this.nextProcessStep(2, 'openBox');
+      }
+      let spaceInstance;
+      if (!space) {
+        console.log('Asking for a 3box space');
+        const spaces = await BoxUtils.getSpaces(account);
+        if (spaces.includes(mkplId)) {
+          this.nextProcessStep(1, 'openBox');
+          spaceInstance = await BoxUtils.open3boxSpace(box, mkplId);
+          this.setState({ space: spaceInstance });
+        }
+      }
+      this.finishProcess();
+      return { box: box || rs.box, space: space || spaceInstance }
+    } catch (error) {
+      console.log('ERROR trying to connect to 3box');
+      this.finishProcess();
+      return {};
+    }
   }
 
   public render() {

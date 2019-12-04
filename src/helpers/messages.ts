@@ -12,7 +12,12 @@ const processMessages = {
     "<br />Connecting to Marketplace Network",
     "<br />Getting 3box Profile"
   ],
-  toggleUniswap: ["<br />Opening Uniswap Exchange"]
+  toggleUniswap: ["<br />Opening Uniswap Exchange"],
+  openBox: [
+    "<br />Requesting Access to 3box",
+    "<br />Syncing data",
+    "<br />Opening Marketplace Space"
+  ]
 };
 
 export default processMessages;

@@ -4,6 +4,7 @@ import Core from "./core";
 import * as utils from "./helpers/utils";
 import * as types from "./helpers/types";
 import * as ocean from "./core/ocean";
+import * as box from "./core/3box";
 
 export default {
   Button: ConnectButton,
@@ -13,5 +14,8 @@ export default {
   ...types,
   OceanUtils: {
     ...ocean
+  },
+  BoxUtils: {
+    ...box
   }
 };

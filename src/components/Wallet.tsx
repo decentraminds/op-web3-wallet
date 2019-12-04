@@ -12,7 +12,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { EthAddress, Avatar, Blockie, Field, Input, Select } from "rimble-ui";
 import '../assets/style.css'
 import { Widget } from '../core/context';
-import { get3boxProfile } from '../core/3box';
+import BoxUtils from '../core/3box';
 import { getAccountTotalAssets, getAssetsConsumed } from '../core/ocean';
 import Tool from './Tool';
 // @ts-ignore
@@ -150,6 +150,9 @@ class WalletScreen extends React.Component<any, any> {
 
 
 interface IProfileScreenState {
+  boxRequest: boolean
+  boxLoggedIn: boolean
+  isLoading: boolean
   assets: Array<any>
   totalAssets: number
   consumedAssets: number
@@ -163,6 +166,9 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
     };
 
     state = {
+      boxRequest: true,
+      boxLoggedIn: false,
+      isLoading: false,
       assets: [],
       totalAssets: -1,
       consumedAssets: -1
@@ -171,6 +177,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
 
     componentDidMount() {
       const { account, ocean, graphqlClient } = this.props.screenProps.context;
+      BoxUtils.isLoggedIn(account).then(boxLoggedIn => this.setState({ boxLoggedIn }));
       if (ocean) {
         getAccountTotalAssets(ocean, account, graphqlClient).then(
           (totalAssets) => this.setState({ totalAssets }));
@@ -184,24 +191,43 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
 
     }
 
+    handleBoxRequest(boxRequest: boolean) {
+      this.setState({ boxRequest });
+    }
+
     render() {
         const { navigation, screenProps } = this.props;
-        const { totalAssets, consumedAssets } = this.state;
-        const { account } = screenProps.context;
+        const { boxRequest, /*boxLoggedIn,*/ totalAssets, consumedAssets, isLoading } = this.state;
+        const { account, box, space, isBurner } = screenProps.context;
         const { name, description, emoji, employer, location, image, job } = screenProps.boxProfile;
         const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
         const avatarClass = (image && image.length > 0) ? 'hover-text' : 'hover-none';
 
         const fullName = `${name || "John Doe"} ${emoji || ""}`
         //console.log('screenProps in ProfileScreen', screenProps)
-        const hasAccount = screenProps.hasAccount;
+        // const hasAccount = screenProps.hasAccount;
 
         return (
             <div className="profile">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
-                <div className={!hasAccount ? "overlay" : "hidden" } onClick={() => {screenProps.createAccount();}}>
-                    <a className="btn">Create Profile</a>
-                </div>
+                {!box && !isBurner && (
+                  <div className={boxRequest ? "overlay" : "hidden" } onClick={() => this.handleBoxRequest(false)}>
+                  {name ? (
+                      <a className="btn" onClick={() => { 
+                        this.setState({ isLoading: true });
+                        screenProps.access3box().then((box) => this.setState({ isLoading: false }))
+                        this.handleBoxRequest(false)
+                      }}>Login to 3box</a>
+                    ):(
+                      <a className="btn" onClick={() => { console.log('Create 3box profile'); ; this.handleBoxRequest(false)}}>Create a 3box Profile</a>
+                  )}
+                  </div>
+                )}
+                {isLoading && (
+                  <div className="overlay">
+                    Loading....
+                  </div>
+                )}
                 <div className="profile-content-area">
                     <div className="row user-info">
                         <a className={avatarClass} href={`https://3box.io/${account}`} target="_blank">
@@ -220,22 +246,36 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                               <input name="institution" placeholder="Your Institution"/>
                             </div>
                         }
-                        </div>
-                        <div className="row counters">
-                            <p><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</p>
-                            <p><span className="number">{consumedAssets >= 0 ? consumedAssets.toString():'--'}</span>Datasets Consumed</p>
-                            <p><span className="number">{'--'}</span>Following Groups</p>
-                        </div>
-                        <div className="row">
+                    </div>
+                    <div className="row counters">
+                        <p><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</p>
+                        <p><span className="number">{consumedAssets >= 0 ? consumedAssets.toString():'--'}</span>Datasets Consumed</p>
+                        <p><span className="number">{'--'}</span>Following Groups</p>
+                    </div>
+                    <div className="row">
                         <p className="desc">{description || "Empty Bio"}</p>
-                        { screenProps.canEdit ?
+                        {/* screenProps.canEdit ?
                             <a className="btn" onClick={() => {screenProps.setEdit(false)}}>Save Profile</a>
                             :
                             <a className="btn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
+                        */}
+                        {!box ?
+                            (<a className="btn" onClick={async () => {
+                              this.setState({ isLoading: true });
+                              await screenProps.access3box()
+                              this.setState({ isLoading: false });
+                            }}>{isBurner ? '3box (Disabled)':(name ? 'Login to 3box':'Create a 3box Profile')}</a>
+                            ):(
+                            <a className="btn" onClick={async () => {
+                              this.setState({ isLoading: true });
+                              await screenProps.openBoxSpace();
+                              this.setState({ isLoading: false });
+                            }}>{space ? 'Connected to Marketplace!':'Open Marketplace Space'}</a>
+                            )
                         }
-                        </div>
                     </div>
                 </div>
+            </div>
         );
     }
 
@@ -398,10 +438,14 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
     }
 
     componentDidMount = async () => {
-      const { account, processId, nextProcessStep, isBurner }  = this.context;
+      const { mkplId, isBurner, account, processId, nextProcessStep }  = this.context;
       if(!isBurner) {
         nextProcessStep(1, processId);
-        const boxProfile = account.length > 0 ? await get3boxProfile(account):null;
+        const boxProfile = account.length > 0 ? await BoxUtils.get3boxProfile(account):null;
+        if (account.length > 0) BoxUtils.getSpaces(account);
+        const space = await BoxUtils.getBoxSpace(account, mkplId);
+        console.log('Marketplace space', mkplId, space)
+
         this.setState({ boxProfile });
       }
       nextProcessStep(-1);
@@ -417,6 +461,21 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
         console.log('state', this.state);
     }
 
+    access3box = async () => {
+      const { account, web3, isBurner, setBoxInstance } = this.context;
+      if (!isBurner) {
+        const rs = await BoxUtils.requestAccessTo3box(account, web3);
+        setBoxInstance(rs.box);
+      }
+    }
+
+    openBoxSpace = async () => {
+      const { mkplId, isBurner, box, space, updateState } = this.context;
+      if (box && !space && !isBurner) {
+        updateState({ space: await BoxUtils.open3boxSpace(box, mkplId) });
+      }
+    }
+
     public render = () => {
         const { onLogOut } = this.props;
         const { boxProfile } = this.state;
@@ -429,6 +488,8 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
               canEdit: this.state.canEdit,
               setEdit: this.setEdit,
               context: this.context,
+              openBoxSpace: this.openBoxSpace,
+              access3box: this.access3box,
               boxProfile
             }}/>
         );

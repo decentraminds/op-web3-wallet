@@ -1,12 +1,14 @@
 import React from 'react';
 
 export const Widget = React.createContext({
+    mkplId: '',
 	isLoggedIn: false,
     isLoading: false,
     account: '',
     web3: null as any,
     ocean: null as any,
     box: null as any,
+    space: null as any,
     graphqlClient: null as any,
     balance: {
         eth: 0,
@@ -35,6 +37,12 @@ export const Widget = React.createContext({
     },
     logout: () => {
     	/* empty */	
+    },
+    setBoxInstance: (box: any) => {
+        /* empty */
+    },
+    updateState: (state: any) => {
+        /* empty */
     },
     settings: {
         renderUniswap: false,

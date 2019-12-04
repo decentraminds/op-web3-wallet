@@ -7,6 +7,7 @@ import EventManager from "./events";
 const WEB3_WALLET_MODAL_ID = "OCEAN_WALLET_MODAL_ID";
 
 interface ICoreOptions {
+  mkplId: string,
   network?: string;
   modal?: boolean;
   lightboxOpacity?: number;
@@ -23,12 +24,16 @@ export default class Core {
   private eventManager: EventManager = new EventManager();
   private lightboxOpacity: number = 0.4;
 
+  private mkplId: string;
   private network?: string;
   private walletOptions?: IWalletOptions;
   private oceanOptions: OceanOptions = {} as any;
 
+  public openBox?: () => Promise<any>;
+
   constructor(opts: ICoreOptions) {
 
+    this.mkplId = opts.mkplId;
     this.network = opts.network;
     this.walletOptions = opts.walletOptions;
 
@@ -68,11 +73,11 @@ export default class Core {
     this.eventManager.trigger("close");
   };
 
-  private updateState = async (state: any) => {
+  private updateState = async (state: any, inject?: boolean) => {
     Object.keys(state).forEach(key => {
       this[key] = state[key];
     });
-    await window.updateOceanWalletModal(state);
+    if (!inject) await window.updateOceanWalletModal(state);
   };
 
   public renderModal() {
@@ -82,12 +87,14 @@ export default class Core {
     
     ReactDOM.render(
       <WalletCore
+        mkplId={this.mkplId}
         network={this.network}
         lightboxOpacity={this.lightboxOpacity}
         walletOptions={this.walletOptions}
         oceanOptions={this.oceanOptions}
         eventManager={this.eventManager}
         onClose={this.onClose}
+        injectMethods={this.updateState}
       />,
       document.getElementById(WEB3_WALLET_MODAL_ID)
     );

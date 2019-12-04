@@ -1,5 +1,5 @@
-import { getProfile } from "3box";
-// import Web3 from 'web3';
+import Box from "3box";
+import Web3 from "web3";
 
 /**
  * Get user 3Box profile
@@ -10,7 +10,7 @@ import { getProfile } from "3box";
  */
 export const get3boxProfile = async (address: string) => {
   // const ipfsGateway = 'https://ipfs.infura.io/ipfs/';
-  const profile = await getProfile(address);
+  const profile = await Box.getProfile(address);
   console.log("get3boxProfile profile", profile);
   // const data = {
   //   address,
@@ -22,43 +22,66 @@ export const get3boxProfile = async (address: string) => {
   return profile;
 };
 
+export const getSpaces = async (address: string): Promise<Array<string>> => {
+  const spaces = await Box.listSpaces(address);
+  console.log("3box spaces", spaces);
+  return spaces;
+};
+
 // import {
 // 	boxSpaceName
 // } from './config'
 
-// /**
-//  * Request access to 3Box
-//  *
-//  * @param {string} address  User account address
-//  * @param {Web3} web3  Web3Provider
-//  *
-//  * @returns {Box} opened 3Box account
-//  */
-// export const requestAccessTo3box = async (address: string, web3: Web3) => {
-//   const box = await Box.openBox(address, web3.currentProvider);
-//   const boxSyncPromise = new Promise((resolve, reject) => box.onSyncDone(resolve));
-//   boxSyncPromise.then(() => console.log('3box synced!!'));
-//   return box;
-// };
+/**
+ * Request access to 3Box
+ *
+ * @param {string} address  User account address
+ * @param {Web3} web3  Web3Provider
+ *
+ * @returns {Box} opened 3Box account
+ */
+export const requestAccessTo3box = async (address: string, web3: Web3) => {
+  const box = await Box.openBox(address, web3.currentProvider);
+  const boxSyncPromise = new Promise((resolve, reject) =>
+    box.onSyncDone(resolve)
+  );
+  // boxSyncPromise.then(() => console.log('3box synced!!'));
+  return {
+    box,
+    boxSyncPromise
+  };
+};
 
-// export const isLoggedIn = async (address: string) => {
-// 	const isLoggedIn = await Box.isLoggedIn(address);
-//   	console.log('3box is loggedIn', isLoggedIn);
-//   	return isLoggedIn
-// };
+export const isLoggedIn = async (address: string) => {
+  const isLoggedIn = await Box.isLoggedIn(address);
+  console.log("3box is loggedIn", isLoggedIn);
+  return isLoggedIn;
+};
 
-// /**
-//  * Attempt to get user `boxSpaceName` 3Box space from address
-//  *
-//  * @param {string} address User account address
-//  *
-//  * @returns {Object} with public `boxSpaceName` space data
-//  */
-// export const get3boxSpace = async (address: string, box: any = null) => {
-// 	const space = !box ? (await Box.getSpace(address, boxSpaceName)):(await box.openSpace(boxSpaceName));
-// 	await space.syncDone;
-// 	return space;
-// }
+/**
+ * Attempt to open user `boxSpaceName` 3Box space
+ *
+ * @param {string} address User account address
+ *
+ * @returns {Object} with public `boxSpaceName` space data
+ */
+export const open3boxSpace = async (box: any, boxSpaceName: string) => {
+  const space = await box.openSpace(boxSpaceName);
+  await space.syncDone;
+  return space;
+};
+
+/**
+ * Attempt to get user `boxSpaceName` public space data
+ *
+ * @param {string} address User account address
+ *
+ * @returns {Object} with public `boxSpaceName` space data
+ */
+export const getBoxSpace = async (address: string, boxSpaceName: string) => {
+  const space = await Box.getSpace(address, boxSpaceName);
+  return space;
+};
 
 // /**
 //  * Attempt to get user public profile data from a given Space
@@ -177,3 +200,12 @@ export const get3boxProfile = async (address: string) => {
 // 	};
 // 	communityThread.post(contact);
 // }
+
+export default {
+  get3boxProfile,
+  getSpaces,
+  requestAccessTo3box,
+  isLoggedIn,
+  open3boxSpace,
+  getBoxSpace
+};

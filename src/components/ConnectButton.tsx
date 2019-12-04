@@ -8,6 +8,7 @@ class ConnectButton extends React.Component<any, any> {
   constructor(props: any) {
     super(props);
     this.core = new Core({
+      mkplId: props.mkplId,
       network: props.network,
       lightboxOpacity: props.lightboxOpacity,
       walletOptions: props.walletOptions,
@@ -15,6 +16,7 @@ class ConnectButton extends React.Component<any, any> {
     });
     this.core.on("web3connected", props.onWeb3Connected);
     this.core.on("oceanconnected", props.onOceanConnected);
+    this.core.on("boxconnected", props.onBoxConnected);
     this.core.on("disconnect", props.onDisconnect);
     this.core.on("close", props.onClose);
     this.core.on("error", props.onError);
