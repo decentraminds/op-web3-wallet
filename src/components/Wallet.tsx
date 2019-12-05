@@ -17,6 +17,7 @@ import { getAccountTotalAssets, getAssetsConsumed } from '../core/ocean';
 import Tool from './Tool';
 // @ts-ignore
 import Copy from "../assets/copy.png";
+import Spinner from './Spinner';
 
 
 library.add(faTools, faUserCircle, faWallet, faCaretRight)
@@ -213,7 +214,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                 {!box && !isBurner && (
                   <div className={boxRequest ? "overlay" : "hidden" } onClick={() => this.handleBoxRequest(false)}>
                   {name ? (
-                      <a className="btn" onClick={() => { 
+                      <a className="btn" onClick={() => {
                         this.setState({ isLoading: true });
                         screenProps.access3box().then((box) => this.setState({ isLoading: false }))
                         this.handleBoxRequest(false)
@@ -225,7 +226,9 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                 )}
                 {isLoading && (
                   <div className="overlay">
-                    Loading....
+                    <div className="centered">
+                        <Spinner message="Loading..." />
+                    </div>
                   </div>
                 )}
                 <div className="profile-content-area">
@@ -282,7 +285,8 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
 }
 
 interface IToolScreenState {
-  page: string
+  page: string,
+  boxRequest: boolean
 }
 
 class ToolsScreen extends React.Component<any, IToolScreenState> {
@@ -293,7 +297,8 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
     };
 
     state = {
-      page: ''
+      page: '',
+      boxRequest: false
     }
 
     toggleSettingsPage = (page: string) => this.setState({ page })
@@ -356,18 +361,29 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
 
     }
 
+    handleBoxRequest(boxRequest: boolean) {
+      this.setState({ boxRequest });
+    }
+
     render() {
         const { navigation, screenProps } = this.props;
         const { settings } = screenProps.context;
-        const { page } = this.state
+        const { page, boxRequest  } = this.state
         return (
           <>
             {page ? this.showScreen():(
               <div className="tools">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
                 <div className="row">
+                    <div className={boxRequest ? "overlay": "hidden"}>
+                        <div className="centered">
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                            <a className="btn" onClick={() => { this.handleBoxRequest(false); }}>Yes</a>
+                            <a className="btn" onClick={() => { this.handleBoxRequest(false); }}>No</a>
+                        </div>
+                    </div>
                     <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} disabled={true}/>
-                    <Tool name={"Faucet"} onClick={() => { console.log('pin'); }} disabled={false}/>
+                    <Tool name={"Faucet"} onClick={() => { this.handleBoxRequest(true); }} disabled={false}/>
                     <Tool name={"Uniswap"} onClick={() => { settings.toggleUniswap() }} disabled={false}/>
                     <Tool name={"Airswap Instant"} onClick={() => { console.log('pin'); }} disabled={false}/>
                     <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} disabled={false}/>
