@@ -506,8 +506,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
                 space={space}
                 currentUserAddr={account}
                 customFields={BoxUtils.customSpaceFields as any}
-                // customFields={{} as any}
-                // redirectFn={(address) => this.toggleEditProfile()}
+                redirectFn={(address) => {this.toggleEditProfile(); return address;}}
             />
           </BoxProfileModal>
         )}
