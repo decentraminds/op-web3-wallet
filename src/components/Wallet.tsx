@@ -199,7 +199,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
     render() {
         const { navigation, screenProps } = this.props;
         const { boxRequest, /*boxLoggedIn,*/ totalAssets, consumedAssets, isLoading } = this.state;
-        const { account, box, space, isBurner } = screenProps.context;
+        const { account, box, space, isBurner, settings } = screenProps.context;
         const { name, description, emoji, employer, location, image, job } = screenProps.boxProfile;
         const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
         const avatarClass = (image && image.length > 0) ? 'hover-text' : 'hover-none';
@@ -236,7 +236,15 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                         <a className={avatarClass} href={`https://3box.io/${account}`} target="_blank">
                             {(image && image.length > 0) ? (<Avatar src={profileImg} size="70px"/>):(<Blockie opts={{seed: account, color: "#dfe", bgcolor: "#a71", size: 15, scale: 5, spotcolor: "#000"}} />)}
                         </a>
-                        { !screenProps.canEdit ?
+                        <div className="info">
+                          <p>{fullName}</p>
+                          <span>{job || "No Role"}</span>
+                          <span>{employer || location || "No Affiliate Institution"}</span>
+                          {!isBurner && box && space && (
+                            <a onClick={() => settings.toggleEditProfile()}>Edit Profile</a>
+                          )}
+                        </div>
+                        {/* !screenProps.canEdit ?
                             <div className="info">
                               <p>{fullName}</p>
                               <span>{job || "No Role"}</span>
@@ -248,7 +256,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                               <input name="role" placeholder="Your Role"/>
                               <input name="institution" placeholder="Your Institution"/>
                             </div>
-                        }
+                        */}
                     </div>
                     <div className="row counters">
                         <p><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</p>

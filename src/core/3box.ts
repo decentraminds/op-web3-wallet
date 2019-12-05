@@ -1,6 +1,49 @@
 import Box from "3box";
 import Web3 from "web3";
 
+export const customSpaceFields = [
+  // {
+  //   inputType: 'text',
+  //   key: 'name',
+  //   field: 'Your Name'
+  // },
+  // {
+  //   inputType: 'textarea',
+  //   key: 'description',
+  //   field: 'A Brief Bio description of yourself'
+  // },
+  // {
+  //   inputType: 'text',
+  //   key: 'employer',
+  //   field: 'Your Company/Instituion'
+  // },
+  // {
+  //   inputType: 'text',
+  //   key: 'job',
+  //   field: 'Your Position'
+  // },
+  // {
+  //   inputType: 'text',
+  //   key: 'location',
+  //   field: 'Your Location'
+  // },
+  {
+    inputType: "dropdown",
+    key: "sector",
+    field: "Sector",
+    options: [
+      {
+        value: "academia",
+        display: "Academia"
+      },
+      {
+        value: "company",
+        display: "SEA/Company"
+      }
+    ]
+  }
+];
+
 /**
  * Get user 3Box profile
  *
@@ -202,6 +245,7 @@ export const getBoxSpace = async (address: string, boxSpaceName: string) => {
 // }
 
 export default {
+  customSpaceFields,
   get3boxProfile,
   getSpaces,
   requestAccessTo3box,

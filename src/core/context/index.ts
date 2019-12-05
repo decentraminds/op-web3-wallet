@@ -48,7 +48,11 @@ export const Widget = React.createContext({
         renderUniswap: false,
         tokenAddress: '',
         toggleUniswap: () => {
-
+            /* empty */
+        },
+        editProfile: false,
+        toggleEditProfile: () => {
+            /* empty */
         }
     },
     nextProcessStep: (step: number, processId?: string) => new Promise((resolve, reject) => {}),

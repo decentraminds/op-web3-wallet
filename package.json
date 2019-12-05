@@ -74,7 +74,7 @@
     "webpack-cli": "^3.3.2"
   },
   "dependencies": {
-    "3box": "^1.13.2",
+    "3box-profile-edit-react": "0.0.1-beta.3",
     "@babel/runtime": "^7.6.3",
     "@fortawesome/fontawesome-svg-core": "^1.2.25",
     "@fortawesome/free-solid-svg-icons": "^5.11.2",

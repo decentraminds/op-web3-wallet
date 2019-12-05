@@ -1,10 +1,12 @@
 import React from "react";
 import Web3 from "web3";
+import styled from "styled-components";
 import { Ocean } from '@oceanprotocol/squid';
 import Web3Connect from "web3connect";
 import Portis from "@portis/web3";
 import Torus from "@toruslabs/torus-embed";
-import ApolloClient, { InMemoryCache } from 'apollo-boost'
+import ApolloClient, { InMemoryCache } from 'apollo-boost';
+import EditProfile from '3box-profile-edit-react';
 import { provideOcean, getBalancefromOceanNetwork } from "./ocean";
 import BoxUtils from './3box';
 import BurnerWalletProvider  from './providers/BurnerWalletProvider';
@@ -25,6 +27,18 @@ import EventManager from "./events";
 
 const WEB3_WALLET_MODAL_ID = "OCEAN_WALLET_MODAL_ID";
 
+const BoxProfileModal = styled.div`
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 500px;
+  min-width: 250px;
+  margin: 0 auto;
+`
+
 interface ICoreProps {
   mkplId: string
   network?: string
@@ -42,6 +56,8 @@ interface ISettings {
   renderUniswap: boolean
   tokenAddress: string
   toggleUniswap: () => void
+  editProfile: boolean
+  toggleEditProfile: () => void
 }
 
 interface ICoreState {
@@ -239,7 +255,9 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       settings: {
         renderUniswap: false,
         tokenAddress: '0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359',
-        toggleUniswap: this.toggleUniswap
+        toggleUniswap: this.toggleUniswap,
+        editProfile: false,
+        toggleEditProfile: this.toggleEditProfile
       },
       nextProcessStep: this.nextProcessStep,
       message: '',
@@ -398,6 +416,13 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     this.setState({ settings });
   }
 
+  private toggleEditProfile = async () => {
+    const { settings } = this.state;
+    settings.editProfile = !settings.editProfile;
+    console.log('Toggle EditProfile', settings)
+    this.setState({ settings });
+  }
+
   // private onClose = async () => {
   //   console.log('onClose', this.show)
   //   if (this.show) {
@@ -462,7 +487,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   }
 
   public render() {
-    const { settings } = this.state;
+    const { settings, box, space, account } = this.state;
     return (
       <Widget.Provider value={this.state}>
         <Modal
@@ -473,6 +498,18 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
         {settings.renderUniswap && settings.tokenAddress.length > 0 && (
           <UniswapExchange tokenAddress={settings.tokenAddress} onLoad={this.finishProcess} onClose={this.toggleUniswap} />
+        )}
+        {settings.editProfile && (
+          <BoxProfileModal>
+            <EditProfile
+                box={box}
+                space={space}
+                currentUserAddr={account}
+                customFields={BoxUtils.customSpaceFields as any}
+                // customFields={{} as any}
+                // redirectFn={(address) => this.toggleEditProfile()}
+            />
+          </BoxProfileModal>
         )}
       </Widget.Provider>
     )
