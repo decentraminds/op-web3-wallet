@@ -13,7 +13,7 @@ import { EthAddress, Avatar, Blockie, Field, Input, Select } from "rimble-ui";
 import '../assets/style.css'
 import { Widget } from '../core/context';
 import BoxUtils from '../core/3box';
-import { getAccountTotalAssets, getAssetsConsumed } from '../core/ocean';
+import { getAccountTotalAssets, getConsumedAssets } from '../core/ocean';
 import Tool from './Tool';
 // @ts-ignore
 import Copy from "../assets/copy.png";
@@ -184,7 +184,7 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
           (totalAssets) => this.setState({ totalAssets }));
 
         if (graphqlClient) {
-          getAssetsConsumed(ocean, account, graphqlClient)
+          getConsumedAssets(ocean, account, graphqlClient)
             .then((assets) => this.setState({ consumedAssets: assets.length }))
             .catch((error) => console.log('Error with graphql', error));
         }

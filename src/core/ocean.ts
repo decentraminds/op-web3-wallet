@@ -131,18 +131,18 @@ export const getAssetsByAccount = (
         console.log("Error with graphql", error);
         // TODO: await ocean.assets.resolve(`did:op:${event.id.substring(2)}`)
         getDIDRegistryEvents(ocean, account)
-          .then(events => resolve(events.data.didregistries))
+          .then(events => resolve(events.map(event => event.returnValues)))
           .catch(error => reject(error));
       }
     } else {
       // TODO: await ocean.assets.resolve(`did:op:${event.id.substring(2)}`)
       getDIDRegistryEvents(ocean, account)
-        .then(events => resolve(events.data.didregistries))
+        .then(events => resolve(events.map(event => event.returnValues)))
         .catch(error => reject(error));
     }
   });
 
-export const getAssetsConsumed = async (
+export const getConsumedAssets = async (
   ocean: Ocean,
   account: string,
   graphqlClient: any
