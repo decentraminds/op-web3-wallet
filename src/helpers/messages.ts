@@ -17,6 +17,12 @@ const processMessages = {
     "<br />Requesting Access to 3box",
     "<br />Syncing data",
     "<br />Opening Marketplace Space"
+  ],
+  publishAsset: [
+    "<br />Encrypting files",
+    "<br />Generating proof",
+    "<br />Registering DID",
+    "<br />Storing DDO"
   ]
 };
 

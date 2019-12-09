@@ -278,7 +278,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     }
 
     props.injectMethods({
-      openBox: this.openBox
+      openBox: this.openBox,
+      publishAsset: this.publishAsset
     }, true)
   }
 
@@ -456,6 +457,27 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     // this.updateState({ ...INITIAL_STATE });
     this.setState( INITIAL_WALLET_STATE );
     this.eventManager.trigger("disconnect");
+  }
+
+  ////////////////////////////////
+  ////
+  ////  Ocean processes
+  ////
+  ///////////////////////////////
+  public publishAsset = async (asset: any) => {
+    const { ocean } = this.state;
+    if (ocean) {
+      this.nextProcessStep(1, 'publishAsset');
+      const account = await ocean.accounts.list();
+      const newAsset = await ocean.assets.create(asset, account[0])
+        .next((publishingStep: number) => {
+          if (publishingStep % 2 != 0) this.nextProcessStep(1, 'publishAsset');
+        })
+      this.finishProcess();
+      return newAsset;
+    } else {
+      throw new Error('You are not connected to the Marketplace Network');
+    }
   }
 
   ////////////////////////////////
