@@ -243,6 +243,14 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                           {!isBurner && box && space && (
                             <a onClick={() => settings.toggleEditProfile()}>Edit Profile</a>
                           )}
+                          {!isBurner && (!box || !space) && (
+                            <a onClick={async () => {
+                              this.setState({ isLoading: true });
+                              await screenProps.openBoxSpace();
+                              settings.toggleEditProfile();
+                              this.setState({ isLoading: false });
+                            }}>Edit Profile</a>
+                          )}
                         </div>
                         {/* !screenProps.canEdit ?
                             <div className="info">
@@ -271,11 +279,11 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                             <a className="btn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
                         */}
                         {!box ?
-                            (<a className="btn" onClick={async () => {
+                            (<a className={isBurner ? "btn disabled" : "btn"} onClick={async () => {
                               this.setState({ isLoading: true });
                               await screenProps.access3box()
                               this.setState({ isLoading: false });
-                            }}>{isBurner ? '3box (Disabled)':(name ? 'Login to 3box':'Create a 3box Profile')}</a>
+                          }}>{isBurner ? '3box (Disabled)':(name ? 'Login to 3box':'Create a 3box Profile')}</a>
                             ):(
                             <a className="btn" onClick={async () => {
                               this.setState({ isLoading: true });

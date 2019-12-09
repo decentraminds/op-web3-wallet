@@ -132,8 +132,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%);
-    -webkit-transform: translate(-50%);
+    transform: translate(-50%, -50%);
+    -webkit-transform: translate(-50%, -50%2);
     padding: 0 10px;
 }
 
@@ -201,12 +201,18 @@
 }
 
 .user-info .hover-text,
-.user-info .hover-prof,
-.user-info .hover-none {
+.user-info .hover-prof {
     width: 25%;
     float: left;
     position: relative;
     cursor: pointer;
+}
+
+.user-info .hover-none {
+    width: 25%;
+    float: left;
+    position: relative;
+    cursor: initial;
 }
 
 .user-info .hover-text:hover,
@@ -310,6 +316,11 @@
     color: #fff;
 }
 
+.disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
 .logout-btn {
     float: right;
 }
@@ -335,6 +346,10 @@ span.logo {
 .profile img {
     width: 100%;
     border-radius: 50%;
+}
+
+.profile .info a {
+    cursor: pointer;
 }
 
 .spinner {

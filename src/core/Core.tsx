@@ -127,6 +127,18 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
   public state:ICoreState;
 
+  private closeStyles: React.CSSProperties = {
+      position: 'absolute',
+      right: '-30px',
+      top: '1.5rem',
+      cursor: 'pointer',
+      zIndex: 2,
+      color: '#fff',
+      border: '1px solid #fff',
+      borderRadius: '5px',
+      padding: '0px 5px'
+  }
+
   constructor(props: ICoreProps) {
     super(props);
     // this.injectedProvider = getInjectedProviderName();
@@ -501,6 +513,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         )}
         {settings.editProfile && (
           <BoxProfileModal>
+            <a onClick={() => this.toggleEditProfile()} style={this.closeStyles}>X</a>
             <EditProfile
                 box={box}
                 space={space}
