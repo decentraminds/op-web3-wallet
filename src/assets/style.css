@@ -151,6 +151,10 @@
     float: left;
 }
 
+.info-content-area .address {
+    min-height: 100px;
+}
+
 .info-content-area .address .label {
     width: 100%;
 }
@@ -194,6 +198,11 @@
 .info-content-area .address .ethaddress div button svg {
     height: 20px;
     width: 20px;
+}
+
+.info-content-area .address .ethaddress div button + div div {
+    font-size: 10px;
+    padding: 5px;
 }
 
 .user-info {

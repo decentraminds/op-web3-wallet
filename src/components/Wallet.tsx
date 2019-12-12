@@ -18,6 +18,7 @@ import Tool from './Tool';
 // @ts-ignore
 import Copy from "../assets/copy.png";
 import Spinner from './Spinner';
+import supportedChains from '../helpers/chains';
 
 
 library.add(faTools, faUserCircle, faWallet, faCaretRight)
@@ -159,6 +160,11 @@ interface IProfileScreenState {
   consumedAssets: number
 }
 
+interface IOptions {
+    value: string
+    label: string
+}
+
 class ProfileScreen extends React.Component<any, IProfileScreenState> {
 
     navigationOptions = {
@@ -243,7 +249,18 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
                           {!isBurner && box && space && (
                             <a onClick={() => settings.toggleEditProfile()}>Edit Profile</a>
                           )}
-                          {!isBurner && (!box || !space) && (
+                          {!isBurner && (!box) && (
+                            <a onClick={() => {
+                              this.setState({ isLoading: true });
+                              screenProps.access3box().then(async (box) => {
+                                await screenProps.openBoxSpace();
+                                settings.toggleEditProfile();
+                                this.setState({ isLoading: false });
+                              })
+
+                            }}>Edit Profile</a>
+                          )}
+                          {!isBurner && (box && !space) && (
                             <a onClick={async () => {
                               this.setState({ isLoading: true });
                               await screenProps.openBoxSpace();
@@ -320,7 +337,21 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
     toggleSettingsPage = (page: string) => this.setState({ page })
 
     showScreen = () => {
-      const { page } = this.state
+      const { page } = this.state;
+
+      let ethChains = supportedChains.filter(
+        (chain: any) => !chain.marketplace_network
+        ).map((el) => {
+          let tempObj: IOptions = {value: el.short_name, label: el.name}
+          return tempObj
+      });
+
+      let oceanChains = supportedChains.filter(
+        (chain: any) => chain.marketplace_network
+        ).map((el) => {
+          let tempObj: IOptions = {value: el.short_name, label: el.name}
+          return tempObj
+      });
       switch(page) {
         case 'settings':
           return (
@@ -334,26 +365,12 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
                 </Field>
                 <Field label="Ethereum Network:">
                 <Select required={true}
-                  options={[
-                    { value: "", label: "" },
-                    { value: "eth", label: "Ethereum" },
-                    { value: "btc", label: "Bitcoin" },
-                    { value: "gno", label: "Gnosis" },
-                    { value: "gnt", label: "Golem" },
-                    { value: "rep", label: "Augur" }
-                  ]}
+                  options={ethChains}
                 />
                 </Field>
                 <Field label="Ocean Network:">
                 <Select required={true}
-                  options={[
-                    { value: "", label: "" },
-                    { value: "eth", label: "Ethereum" },
-                    { value: "btc", label: "Bitcoin" },
-                    { value: "gno", label: "Gnosis" },
-                    { value: "gnt", label: "Golem" },
-                    { value: "rep", label: "Augur" }
-                  ]}
+                  options={oceanChains}
                 />
                 </Field>
                 <Field label="Pay with DAI">

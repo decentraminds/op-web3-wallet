@@ -27,6 +27,7 @@ export interface IChainData {
   network: string;
   chain_id: number;
   network_id: number;
+  marketplace_network: boolean;
   rpc_url: string;
   subgraph_graphql_endpoint?: string;
 }
