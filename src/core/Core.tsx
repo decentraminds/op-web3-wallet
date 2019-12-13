@@ -99,12 +99,12 @@ const INITIAL_WALLET_STATE = {
   ocean: undefined,
   box: undefined,
   balance: {
-      eth: 0,
-      ocn: 0
+      eth: "0",
+      ocn: "0"
   },
   mkplBalance: {
-      eth: 0,
-      ocn: 0
+      eth: "0",
+      ocn: "0"
   },
   network: '',
   isBurner: false
@@ -238,12 +238,12 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       space: undefined,
       graphqlClient: graphqlClient ? graphqlClient:undefined,
       balance: {
-          eth: 0,
-          ocn: 0
+          eth: "0",
+          ocn: "0"
       },
       mkplBalance: {
-          eth: 0,
-          ocn: 0
+          eth: "0",
+          ocn: "0"
       },
       network: '',
       isBurner: false,
@@ -396,7 +396,13 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         getBalancefromOceanNetwork(instance).then((balance) => {
           const { eth, ocn } = balance;
           console.log('OCN BALANCE', eth, ocn)
-          this.setState({ ocean: instance, mkplBalance: {eth, ocn} })
+          this.setState({ 
+            ocean: instance, 
+            mkplBalance: {
+              eth: web3.utils.fromWei(eth.toString(10), 'ether'),
+              ocn: ocn.toString(10)
+            } 
+          })
           this.eventManager.trigger("oceanconnected", instance);
         }).catch(error => console.log('OCN BALANCE ERROR', error));
       }).catch((error) => {
@@ -418,7 +424,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     const web3 = new Web3(chain ? chain.rpc_url : 'http://0.0.0.0:8545');
     const balance = await web3.eth.getBalance(account, 'latest');
     console.log('MAINNET BALANCE', balance);
-    this.setState({ balance: { eth: web3.utils.toBN(balance).toNumber(), ocn: 0 }});
+    this.setState({ balance: { 
+      eth: web3.utils.fromWei(balance, 'ether'),
+      ocn: "0"
+    }});
   }
 
   private toggleUniswap = async () => {
