@@ -53,6 +53,7 @@ interface ICoreProps {
 }
 
 interface ISettings {
+  getSeedphrase: () => Promise<string>
   renderUniswap: boolean
   tokenAddress: string
   toggleUniswap: () => void
@@ -265,6 +266,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       setBoxInstance: this.setBoxInstance.bind(this),
       updateState: this.updateState,
       settings: {
+        getSeedphrase: this.burnerWalletConnect.getSeedphrase,
         renderUniswap: false,
         tokenAddress: '0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359',
         toggleUniswap: this.toggleUniswap,
