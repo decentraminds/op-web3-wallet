@@ -59,6 +59,6 @@ export default class BurnerWalletProvider {
         return this.web3
     }
 
-    public getSeedphrase = async (): Promise<string> =>
-        new Promise((resolve, reject) => resolve(localStorage.getItem(`${this.namespace}_seedphrase`) as string))
+    public getSeedphrase = (): string =>
+        localStorage.getItem(`${this.namespace}_seedphrase`) as string
 }

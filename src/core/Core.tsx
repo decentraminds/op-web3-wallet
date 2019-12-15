@@ -53,7 +53,7 @@ interface ICoreProps {
 }
 
 interface ISettings {
-  getSeedphrase: () => Promise<string>
+  getSeedphrase: () => string
   renderUniswap: boolean
   tokenAddress: string
   toggleUniswap: () => void

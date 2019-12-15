@@ -45,7 +45,7 @@ export const Widget = React.createContext({
         /* empty */
     },
     settings: {
-        getSeedphrase: () => new Promise<string>((resolve, reject) => ''),
+        getSeedphrase: () => '' as string,
         renderUniswap: false,
         tokenAddress: '',
         toggleUniswap: () => {
