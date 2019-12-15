@@ -60,7 +60,6 @@
 }
 
 .content {
-    min-height: 200px;
     border-top-width: 0px;
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
@@ -516,4 +515,97 @@ label.switch input:checked + .slider:before {
   -webkit-transform: translateX(26px);
   -ms-transform: translateX(26px);
   transform: translateX(26px);
+}
+
+/* isBurner Account */
+
+.account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    text-align: left;
+    border: 1px solid #fff;
+    border-radius: 5px;
+    margin-top: 5px;
+    padding: 5px;
+}
+
+.account > div:first-of-type {
+    flex: 0 0 85%;
+}
+
+.accountId {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.unlock {
+    font-size: 12px !important;
+    margin-left: 15px;
+}
+
+.accountType {
+    width: 100%;
+    margin-left: calc(1.5rem + 10px);
+    font-size: 10px;
+    font-weight: bold;
+    color: #eee;
+}
+
+.accountType img {
+    width: auto;
+    border-radius: unset;
+    display: inherit;
+}
+
+.toggle {
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.toggle svg {
+    display: inline-block;
+    fill: #fff;
+    margin-right: 7.5px;
+    transition: .2s ease-out;
+}
+
+.open {
+    transform: rotate(90deg);
+}
+
+.seedphrase {
+    margin-top: 15px;
+    margin-left: calc(1.5rem + 7.5px);
+    margin-right: calc(1.5rem + 7.5px);
+}
+
+.seedphrase code {
+    display: block;
+    text-align: center;
+    padding: 15px 30px;
+    border: 1px solid #eee;
+    margin-bottom: 7.5px;
+    word-break: normal;
+    color: #fff;
+    font-size: 11px;
+}
+
+.seedphraseHelp {
+    color: #eee;
+    font-size: 12px;
+    margin: 0;
+}
+
+.default .top {
+    text-align: left;
 }

@@ -19,6 +19,7 @@ import Tool from './Tool';
 import Copy from "../assets/copy.png";
 import Spinner from './Spinner';
 import supportedChains from '../helpers/chains';
+import Account from './Account'
 
 
 library.add(faTools, faUserCircle, faWallet, faCaretRight)
@@ -46,7 +47,7 @@ interface IWalletProps {
 interface IWalletState {
   hasAccount: boolean
   canEdit: boolean
-  boxProfile: any;
+  boxProfile: any
 }
 
 class MainMenu extends React.Component<any, any> {
@@ -76,11 +77,19 @@ class MainMenu extends React.Component<any, any> {
     }
 }
 
-class WalletScreen extends React.Component<any, any> {
+interface IWalletScreenProps {
+    page: string
+}
+
+class WalletScreen extends React.Component<any, IWalletScreenProps> {
 
   navigationOptions = {
     title: "Wallet",
     linkName: "Wallet Page"
+  };
+
+  state: IWalletScreenProps = {
+      page: ''
   };
 
   // componentDidMount = async () => {
@@ -89,10 +98,41 @@ class WalletScreen extends React.Component<any, any> {
   //   console.log('WalletScreen with context', screenProps.context)
   // }
 
+  togglePage = (page: string) => this.setState({ page })
+
+  showScreen = () => {
+    const { page } = this.state
+    const { screenProps } = this.props
+    const { account, settings } = screenProps.context
+
+    let seedphrase = settings.getSeedphrase();
+    switch(page) {
+      case 'wallet_provider':
+        return (
+            <div className="default">
+              <div className="top">
+                <a className="btn back-btn" onClick={() => { this.togglePage('') } }>Back</a>
+              </div>
+              <div className="message">
+                <Account account={account} seedphrase={seedphrase}/>
+              </div>
+            </div>
+          )
+      default:
+        return (
+            <div>
+              <h3>ERROR</h3>
+            </div>
+          )
+    }
+
+  }
+
   render() {
     const { navigation, screenProps } = this.props
     console.log('WALLETSCREEN screenProps', screenProps)
-    const { account, balance, mkplBalance } = screenProps.context;
+    const { account, balance, mkplBalance, isBurner } = screenProps.context;
+    const { page  } = this.state
     // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
     const { name, emoji, employer, location, image, job } = screenProps.boxProfile;
     const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
@@ -101,7 +141,7 @@ class WalletScreen extends React.Component<any, any> {
     const fullName = `${name || "John D. Doe"} ${emoji || ""}`
 
     return (
-      <div>
+      <>{page ? this.showScreen():(<div>
         <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
         <div className="profile-content-area">
           <div className="row user-info">
@@ -142,10 +182,14 @@ class WalletScreen extends React.Component<any, any> {
                 <div className="action"><FontAwesomeIcon icon="caret-right" /></div>
               </div>
               <div className="row">
-                  <a className="btn">Open Wallet Provider</a>
+                  <a className="btn" onClick={() => {
+                      if(isBurner) {
+                          this.togglePage('wallet_provider')
+                      }
+                  }}>Open Wallet Provider</a>
               </div>
         </div>
-      </div>
+      </div>)}</>
     );
   }
 }
