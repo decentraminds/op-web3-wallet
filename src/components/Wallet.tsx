@@ -13,13 +13,14 @@ import { EthAddress, Avatar, Blockie, Field, Input, Select } from "rimble-ui";
 import '../assets/style.css'
 import { Widget } from '../core/context';
 import BoxUtils from '../core/3box';
-import { getAccountTotalAssets, getConsumedAssets } from '../core/ocean';
+import { getAccountTotalAssets, getConsumedAssets, requestFromFaucet, airdropOceanTokens } from '../core/ocean';
 import Tool from './Tool';
 // @ts-ignore
 import Copy from "../assets/copy.png";
 import Spinner from './Spinner';
 import supportedChains from '../helpers/chains';
 import Account from './Account'
+import moment from 'moment'
 
 
 library.add(faTools, faUserCircle, faWallet, faCaretRight)
@@ -202,6 +203,7 @@ interface IProfileScreenState {
   assets: Array<any>
   totalAssets: number
   consumedAssets: number
+  page: string
 }
 
 interface IOptions {
@@ -222,8 +224,8 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
       isLoading: false,
       assets: [],
       totalAssets: -1,
-      consumedAssets: -1
-
+      consumedAssets: -1,
+      page: ''
     }
 
     componentDidMount() {
@@ -246,9 +248,86 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
       this.setState({ boxRequest });
     }
 
+    toggleScreen = (page: string) => this.setState({ page })
+
+    showScreen () {
+      const { page } = this.state;
+      const { screenProps } = this.props
+      const { account, ocean } = screenProps.context
+
+      const results: any | never = []
+
+      if (account) {
+          ocean.keeper.didRegistry.contract.getPastEvents(
+              'DIDAttributeRegistered',
+              {
+                  filter: { _owner: account },
+                  fromBlock: 0,
+                  toBlock: 'latest'
+              },
+              async (error: any, events: any) => {
+                  if (error) {
+                      console.log(error)
+                  } else {
+                      for (const event of events) {
+                          const ddo: any = await ocean.assets.resolve(
+                              `did:op:${event.returnValues._did.substring(2)}`
+                          )
+                          results.push(ddo)
+                      }
+                      console.log(results)
+                  }
+              }
+          )
+      }
+
+      switch(page) {
+        case 'history':
+          return (
+              <div className="default">
+                  <div className="top">
+                    <a className="btn back-btn" onClick={() => { this.toggleScreen('') } }>Back</a>
+                  </div>
+                  {results && results.length > 0 ? (<>
+                      {results.slice(0, 5 || undefined)
+                          .filter(asset => !!asset)
+                          .map((asset: any) => {
+                              const { attributes } = asset.findServiceByType ? asset.findServiceByType('metadata') : asset
+                              const main = attributes
+                              return (
+                                  <article className="assetList">
+                                  <a href={`/asset/${asset.id}`}>
+                                  <h3>{main.name}</h3>
+                                  <div
+                                  className="date"
+                                  title={`Published on ${main.datePublished}`}
+                                  >
+                                  {moment(main.datePublished, 'YYYYMMDD').fromNow()}
+                                  </div>
+                                  </a>
+                                  </article>
+                              )
+                          }
+                      )}</>
+                  ):(<>
+                      <p>No Datasets Found</p>
+                      </>
+                  )}
+              </div>
+            )
+        default:
+          return (
+              <div>
+                <h3>ERROR</h3>
+              </div>
+            )
+      }
+
+    }
+
     render() {
         const { navigation, screenProps } = this.props;
-        const { boxRequest, /*boxLoggedIn,*/ totalAssets, consumedAssets, isLoading } = this.state;
+        const { boxRequest, /*boxLoggedIn,*/ totalAssets, consumedAssets, isLoading, page } = this.state;
         const { account, box, space, isBurner, settings } = screenProps.context;
         const { name, description, emoji, employer, location, image, job } = screenProps.boxProfile;
         const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
@@ -259,103 +338,107 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
         // const hasAccount = screenProps.hasAccount;
 
         return (
-            <div className="profile">
+        <>
+            {page ? (this.showScreen()):(
+                <div className="profile">
                 <MainMenu navigation={navigation} logOut={screenProps.logOut}/>
                 {!box && !isBurner && (
-                  <div className={boxRequest ? "overlay" : "hidden" } onClick={() => this.handleBoxRequest(false)}>
-                  {name ? (
-                      <a className="btn" onClick={() => {
-                        this.setState({ isLoading: true });
-                        screenProps.access3box().then((box) => this.setState({ isLoading: false }))
-                        this.handleBoxRequest(false)
-                      }}>Login to 3box</a>
+                    <div className={boxRequest ? "overlay" : "hidden" } onClick={() => this.handleBoxRequest(false)}>
+                    {name ? (
+                        <a className="btn" onClick={() => {
+                            this.setState({ isLoading: true });
+                            screenProps.access3box().then((box) => this.setState({ isLoading: false }))
+                            this.handleBoxRequest(false)
+                        }}>Login to 3box</a>
                     ):(
-                      <a className="btn" onClick={() => { console.log('Create 3box profile'); ; this.handleBoxRequest(false)}}>Create a 3box Profile</a>
-                  )}
-                  </div>
+                        <a className="btn" onClick={() => { console.log('Create 3box profile'); ; this.handleBoxRequest(false)}}>Create a 3box Profile</a>
+                    )}
+                    </div>
                 )}
                 {isLoading && (
-                  <div className="overlay">
+                    <div className="overlay">
                     <div className="centered">
-                        <Spinner message="Loading..." />
+                    <Spinner message="Loading..." />
                     </div>
-                  </div>
+                    </div>
                 )}
                 <div className="profile-content-area">
-                    <div className="row user-info">
-                        <a className={avatarClass} href={`https://3box.io/${account}`} target="_blank">
-                            {(image && image.length > 0) ? (<Avatar src={profileImg} size="70px"/>):(<Blockie opts={{seed: account, color: "#dfe", bgcolor: "#a71", size: 15, scale: 5, spotcolor: "#000"}} />)}
-                        </a>
-                        <div className="info">
-                          <p>{fullName}</p>
-                          <span>{job || "No Role"}</span>
-                          <span>{employer || location || "No Affiliate Institution"}</span>
-                          {!isBurner && box && space && (
-                            <a onClick={() => settings.toggleEditProfile()}>Edit Profile</a>
-                          )}
-                          {!isBurner && (!box) && (
-                            <a onClick={() => {
-                              this.setState({ isLoading: true });
-                              screenProps.access3box().then(async (box) => {
-                                await screenProps.openBoxSpace();
-                                settings.toggleEditProfile();
-                                this.setState({ isLoading: false });
-                              })
+                <div className="row user-info">
+                <a className={avatarClass} href={`https://3box.io/${account}`} target="_blank">
+                {(image && image.length > 0) ? (<Avatar src={profileImg} size="70px"/>):(<Blockie opts={{seed: account, color: "#dfe", bgcolor: "#a71", size: 15, scale: 5, spotcolor: "#000"}} />)}
+                </a>
+                <div className="info">
+                <p>{fullName}</p>
+                <span>{job || "No Role"}</span>
+                <span>{employer || location || "No Affiliate Institution"}</span>
+                {!isBurner && box && space && (
+                    <a onClick={() => settings.toggleEditProfile()}>Edit Profile</a>
+                )}
+                {!isBurner && (!box) && (
+                    <a onClick={() => {
+                        this.setState({ isLoading: true });
+                        screenProps.access3box().then(async (box) => {
+                            await screenProps.openBoxSpace();
+                            settings.toggleEditProfile();
+                            this.setState({ isLoading: false });
+                        })
 
-                            }}>Edit Profile</a>
-                          )}
-                          {!isBurner && (box && !space) && (
-                            <a onClick={async () => {
-                              this.setState({ isLoading: true });
-                              await screenProps.openBoxSpace();
-                              settings.toggleEditProfile();
-                              this.setState({ isLoading: false });
-                            }}>Edit Profile</a>
-                          )}
-                        </div>
-                        {/* !screenProps.canEdit ?
-                            <div className="info">
-                              <p>{fullName}</p>
-                              <span>{job || "No Role"}</span>
-                              <span>{employer || location || "No Affiliate Institution"}</span>
-                            </div>
-                            :
-                            <div className="info">
-                              <input name="name" placeholder="Your Name"/>
-                              <input name="role" placeholder="Your Role"/>
-                              <input name="institution" placeholder="Your Institution"/>
-                            </div>
-                        */}
+                    }}>Edit Profile</a>
+                )}
+                {!isBurner && (box && !space) && (
+                    <a onClick={async () => {
+                        this.setState({ isLoading: true });
+                        await screenProps.openBoxSpace();
+                        settings.toggleEditProfile();
+                        this.setState({ isLoading: false });
+                    }}>Edit Profile</a>
+                )}
+                </div>
+                {/* !screenProps.canEdit ?
+                    <div className="info">
+                    <p>{fullName}</p>
+                    <span>{job || "No Role"}</span>
+                    <span>{employer || location || "No Affiliate Institution"}</span>
+                    </div>
+                    :
+                    <div className="info">
+                    <input name="name" placeholder="Your Name"/>
+                    <input name="role" placeholder="Your Role"/>
+                    <input name="institution" placeholder="Your Institution"/>
+                    </div>
+                    */}
                     </div>
                     <div className="row counters">
-                        <p><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</p>
-                        <p><span className="number">{consumedAssets >= 0 ? consumedAssets.toString():'--'}</span>Datasets Consumed</p>
-                        <p><span className="number">{'--'}</span>Following Groups</p>
+                    <p><a onClick={() => {this.toggleScreen('history')}}><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</a></p>
+                    <p><span className="number">{consumedAssets >= 0 ? consumedAssets.toString():'--'}</span>Datasets Consumed</p>
+                    <p><span className="number">{'--'}</span>Following Groups</p>
                     </div>
                     <div className="row">
-                        <p className="desc">{description || "Empty Bio"}</p>
-                        {/* screenProps.canEdit ?
-                            <a className="btn" onClick={() => {screenProps.setEdit(false)}}>Save Profile</a>
-                            :
-                            <a className="btn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
+                    <p className="desc">{description || "Empty Bio"}</p>
+                    {/* screenProps.canEdit ?
+                        <a className="btn" onClick={() => {screenProps.setEdit(false)}}>Save Profile</a>
+                        :
+                        <a className="btn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
                         */}
                         {!box ?
                             (<a className={isBurner ? "btn disabled" : "btn"} onClick={async () => {
-                              this.setState({ isLoading: true });
-                              await screenProps.access3box()
-                              this.setState({ isLoading: false });
-                          }}>{isBurner ? '3box (Disabled)':(name ? 'Login to 3box':'Create a 3box Profile')}</a>
-                            ):(
+                                this.setState({ isLoading: true });
+                                await screenProps.access3box()
+                                this.setState({ isLoading: false });
+                            }}>{isBurner ? '3box (Disabled)':(name ? 'Login to 3box':'Create a 3box Profile')}</a>
+                        ):(
                             <a className="btn" onClick={async () => {
-                              this.setState({ isLoading: true });
-                              await screenProps.openBoxSpace();
-                              this.setState({ isLoading: false });
+                                this.setState({ isLoading: true });
+                                await screenProps.openBoxSpace();
+                                this.setState({ isLoading: false });
                             }}>{space ? 'Connected to Marketplace!':'Open Marketplace Space'}</a>
-                            )
-                        }
+                        )
+                    }
+                    </div>
                     </div>
                 </div>
-            </div>
+            )}
+            </>
         );
     }
 
@@ -363,7 +446,8 @@ class ProfileScreen extends React.Component<any, IProfileScreenState> {
 
 interface IToolScreenState {
   page: string,
-  boxRequest: boolean
+  boxRequest: boolean,
+  loadingStatus: string
 }
 
 class ToolsScreen extends React.Component<any, IToolScreenState> {
@@ -375,7 +459,8 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
 
     state = {
       page: '',
-      boxRequest: false
+      boxRequest: false,
+      loadingStatus: ''
     }
 
     toggleSettingsPage = (page: string) => this.setState({ page })
@@ -442,10 +527,31 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
       this.setState({ boxRequest });
     }
 
+    changeStatus(loadingStatus: string) {
+        this.setState({ loadingStatus });
+    }
+
+    getTokens = async (account, ocean) => {
+        console.log('getTokens', account)
+        this.changeStatus('Requesting Eth...')
+        await requestFromFaucet(account, 'https://faucet.oceanprotocol.com')
+        this.changeStatus('Eth requested...')
+        console.log('preocean')
+        if(ocean) {
+            console.log(ocean)
+            this.changeStatus('Requesting Ocean...')
+            await airdropOceanTokens(ocean);
+            this.changeStatus('Ocean Tokens...')
+        }
+        this.changeStatus('')
+        console.log('endTokens')
+    }
+
     render() {
         const { navigation, screenProps } = this.props;
-        const { settings } = screenProps.context;
-        const { page, boxRequest  } = this.state
+        const { settings, account, ocean } = screenProps.context;
+        const { page, boxRequest, loadingStatus  } = this.state
+        console.log('context:', screenProps.context)
         return (
           <>
             {page ? this.showScreen():(
@@ -454,9 +560,13 @@ class ToolsScreen extends React.Component<any, IToolScreenState> {
                 <div className="row">
                     <div className={boxRequest ? "overlay": "hidden"}>
                         <div className="centered">
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                            <a className="btn" onClick={() => { this.handleBoxRequest(false); }}>Yes</a>
-                            <a className="btn" onClick={() => { this.handleBoxRequest(false); }}>No</a>
+                            {loadingStatus ? (
+                                <Spinner message={loadingStatus} />
+                            ):(
+                                <><p>Shower yourself with some ETH and OCEAN for Ocean's Nile network.</p>
+                                <a className="btn" onClick={() => {  this.getTokens(account, ocean); this.handleBoxRequest(false); }}>Yes</a>
+                                <a className="btn" onClick={() => { this.handleBoxRequest(false); }}>No</a></>
+                            )}
                         </div>
                     </div>
                     <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} disabled={true}/>

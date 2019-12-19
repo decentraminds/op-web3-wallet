@@ -45,7 +45,9 @@ export async function requestFromFaucet(account: string, faucetUri: string) {
   }
 }
 
-export async function airdropOceanTokens(ocean: Ocean, activeAccount: any) {
+export async function airdropOceanTokens(ocean: Ocean) {
+  const accounts = ocean.accounts.list()
+  const activeAccount = accounts[0]
   await ocean.accounts.requestTokens(activeAccount, 10);
 }
 

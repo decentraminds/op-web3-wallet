@@ -280,6 +280,10 @@
     display: block;
 }
 
+.counters p a {
+    cursor: pointer;
+}
+
 .profile {
     position: relative;
 }
