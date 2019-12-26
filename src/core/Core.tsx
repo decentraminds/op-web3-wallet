@@ -53,6 +53,7 @@ interface ICoreProps {
 }
 
 interface ISettings {
+  faucetURI: string
   getSeedphrase: () => string
   renderUniswap: boolean
   tokenAddress: string
@@ -81,6 +82,7 @@ interface ICoreState {
   loginWallet: () => void
   loginBurnerWallet: () => void
   logout: () => void
+  burnWallet: () => void
   setBoxInstance: (box: any) => void
   updateState: (state: any) => void
   settings: ISettings
@@ -246,7 +248,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
           eth: "0",
           ocn: "0"
       },
-      network: '',
+      network: this.network,
       isBurner: false,
       openWalletProvider: () => {
           /* empty */
@@ -263,9 +265,17 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         console.log('Calling logout')
         this.resetState()
       },
+      burnWallet: () => {
+        if (this.burnerWalletConnect) {
+          console.log('BURN WALLET')
+          this.burnerWalletConnect.burn()
+          this.resetState()
+        }
+      },
       setBoxInstance: this.setBoxInstance.bind(this),
       updateState: this.updateState,
       settings: {
+        faucetURI: this.oceanOptions.faucetURI || '',
         getSeedphrase: this.burnerWalletConnect.getSeedphrase,
         renderUniswap: false,
         tokenAddress: '0x89d24a6b4ccb1b6faa2625fe562bdd9a23260359',
@@ -395,18 +405,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     if (this.oceanOptions && this.oceanOptions.enabled) {
       console.log('OP OPtions', this.oceanOptions.settings)
       provideOcean(web3, this.oceanOptions.settings).then((instance: Ocean) => {
-        getBalancefromOceanNetwork(instance).then((balance) => {
-          const { eth, ocn } = balance;
-          console.log('OCN BALANCE', eth, ocn)
-          this.setState({ 
-            ocean: instance, 
-            mkplBalance: {
-              eth: web3.utils.fromWei(eth.toString(10), 'ether'),
-              ocn: ocn.toString(10)
-            } 
-          })
-          this.eventManager.trigger("oceanconnected", instance);
-        }).catch(error => console.log('OCN BALANCE ERROR', error));
+        this.setState({ ocean: instance });
+        this.eventManager.trigger("oceanconnected", instance);
+        this.getBalance();
+        setInterval(() => this.getBalance(), 5000);
       }).catch((error) => {
         this.finishProcess();
         this.onError(error);
@@ -421,6 +423,22 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     this.eventManager.trigger("boxconnected", box);
   }
 
+  private getBalance = () => {
+    const { ocean } = this.state;
+    if (ocean) {
+      getBalancefromOceanNetwork(ocean).then((balance) => {
+        const { eth, ocn } = balance;
+        console.log('OCN BALANCE', eth, ocn)
+        this.setState({
+          mkplBalance: {
+            eth: Web3.utils.fromWei(eth.toString(10), 'ether'),
+            ocn: ocn.toString(10)
+          }
+        })
+      })
+    }
+  }
+
   private getBalanceOnMainnet = async (account) => {
     const chain = supportedChains.find((chain) => chain.network == 'mainnet');
     const web3 = new Web3(chain ? chain.rpc_url : 'http://0.0.0.0:8545');
@@ -431,6 +449,8 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       ocn: "0"
     }});
   }
+
+  private
 
   private toggleUniswap = async () => {
     const { settings } = this.state;

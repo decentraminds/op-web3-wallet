@@ -2,6 +2,17 @@
 
 A Web3 Wallet to enchance the user onboarding & UX when interacting with decentralized data markets
 
+## Installation for devs
+
+```
+npm unlink
+rm -Rf node_modules package-lock.json lib/
+npm install
+npm link
+Specify the .json in `require(multicodec/src/base-table)` under `node_modules/cids/src/index`
+npm run dev
+```
+
 ## Development
 
 * Build Wallet component

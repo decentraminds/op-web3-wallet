@@ -1,11 +1,11 @@
 import React, { PureComponent, MouseEvent } from 'react'
 import Dotdotdot from 'react-dotdotdot'
 // @ts-ignore
-import Caret from '../assets/caret.svg'
+import Caret from '../../assets/caret.svg'
 import { Blockie } from "rimble-ui";
 
-export default class Account extends PureComponent<
-    { account: string, seedphrase: string },
+export default class BurnerWalletView extends PureComponent<
+    { account: string, seedphrase: string, burnWallet: () => void },
     { isAccountInfoOpen: boolean }
 > {
 
@@ -19,7 +19,7 @@ export default class Account extends PureComponent<
     }
 
     public render() {
-        const { account, seedphrase } = this.props
+        const { account, seedphrase, burnWallet } = this.props
         const { isAccountInfoOpen } = this.state
 
 
@@ -49,12 +49,17 @@ export default class Account extends PureComponent<
                     </button>
                 </div>
                 {seedphrase && isAccountInfoOpen && (
-                    <div className="seedphrase">
-                        <code>{seedphrase}</code>
-                        <p className="seedphraseHelp">
-                            You can use this seed phrase to import this burner wallet account into other wallets, e.g. MetaMask."
-                        </p>
-                    </div>
+                    <>
+                        <div className="seedphrase">
+                            <code>{seedphrase}</code>
+                            <p className="seedphraseHelp">
+                                You can use this seed phrase to import this burner wallet account into other wallets, e.g. MetaMask."
+                            </p>
+                        </div>
+                        <div className="row">
+                            <a className="btn" onClick={() => burnWallet()}>🔥 Burn Wallet 🔥</a>
+                        </div>
+                    </>
                 )}
             </div>
         )

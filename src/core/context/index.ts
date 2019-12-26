@@ -36,7 +36,10 @@ export const Widget = React.createContext({
         /* empty */
     },
     logout: () => {
-    	/* empty */	
+    	/* empty */
+    },
+    burnWallet: () => {
+        /* empty */
     },
     setBoxInstance: (box: any) => {
         /* empty */
@@ -45,6 +48,7 @@ export const Widget = React.createContext({
         /* empty */
     },
     settings: {
+        faucetURI: '' as string,
         getSeedphrase: () => '' as string,
         renderUniswap: false,
         tokenAddress: '',

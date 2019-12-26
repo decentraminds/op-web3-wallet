@@ -18,6 +18,7 @@ export interface IOPSettings {
 export interface OceanOptions {
   enabled: boolean;
   settings: IOPSettings;
+  faucetURI?: string;
 }
 
 export interface IChainData {

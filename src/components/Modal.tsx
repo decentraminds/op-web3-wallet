@@ -2,7 +2,7 @@ import * as React from "react";
 import * as PropTypes from "prop-types";
 import styled from "styled-components";
 import Providers from "./Providers";
-import Wallet from "./Wallet";
+import Wallet from "./Wallet/index";
 import { Widget } from '../core/context';
 import Spinner from './Spinner';
 import {

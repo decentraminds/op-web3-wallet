@@ -1,21 +1,21 @@
 import * as React from "react";
 import styled from "styled-components";
-import { SSIcon, SSDescription, SSubtitle } from "./common";
-import { IToolInfo } from "../helpers/types";
+import { SSIcon, SSDescription, SSubtitle } from "../common";
+import { IToolInfo } from "../../helpers/types";
 // @ts-ignore
-// import ToolLogo from "../assets/web3-default.svg";
+// import ToolLogo from "../../assets/web3-default.svg";
 // @ts-ignore
-import FaucetLogo from "../assets/faucet.svg";
+import FaucetLogo from "../../assets/faucet.svg";
 // @ts-ignore
-import BridgeLogo from "../assets/bridge.svg";
+import BridgeLogo from "../../assets/bridge.svg";
 // @ts-ignore
-import UniswapLogo from "../assets/uniswap.svg";
+import UniswapLogo from "../../assets/uniswap.svg";
 // @ts-ignore
-import AirswapLogo from "../assets/airswap.png";
+import AirswapLogo from "../../assets/airswap.png";
 // @ts-ignore
-import AssetLogo from "../assets/dataAssets.svg";
+import AssetLogo from "../../assets/dataAssets.svg";
 // @ts-ignore
-import SettingsLogo from "../assets/settings.svg";
+import SettingsLogo from "../../assets/settings.svg";
 
 const tools: IToolInfo[] = [
     {
@@ -96,7 +96,7 @@ const disabledStyles: React.CSSProperties = {
 interface IToolProps {
   name: string | null;
   onClick: () => void;
-  disabled: boolean | null;
+  disabled?: boolean;
 }
 
 const Tool = (props: IToolProps) => {

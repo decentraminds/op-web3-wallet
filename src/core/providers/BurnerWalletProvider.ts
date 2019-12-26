@@ -49,7 +49,12 @@ export default class BurnerWalletProvider {
 
     public async logout() {
         this.web3 = null as any
-        localStorage.removeItem(`${this.namespace}_logType`)
+        localStorage.removeItem(`${this.namespace}_providerType`)
+    }
+
+    public async burn() {
+        localStorage.removeItem(`${this.namespace}_seedphrase`)
+        this.logout()
     }
 
     public getProvider() {
