@@ -2,15 +2,18 @@ import React, { PureComponent, MouseEvent } from 'react'
 import Dotdotdot from 'react-dotdotdot'
 // @ts-ignore
 import Caret from '../../assets/caret.svg'
-import { Blockie } from "rimble-ui";
+import { Blockie } from "rimble-ui"
+import { CopyToClipboard } from 'react-copy-to-clipboard'
 
 export default class BurnerWalletView extends PureComponent<
     { account: string, seedphrase: string, burnWallet: () => void },
-    { isAccountInfoOpen: boolean }
+    { isAccountInfoOpen: boolean, copied: boolean, confirmBurn: boolean }
 > {
 
     public state = {
-        isAccountInfoOpen: false
+        isAccountInfoOpen: false,
+        copied: false,
+        confirmBurn: false
     }
 
     private toggleAccountInfo(event: MouseEvent) {
@@ -20,7 +23,7 @@ export default class BurnerWalletView extends PureComponent<
 
     public render() {
         const { account, seedphrase, burnWallet } = this.props
-        const { isAccountInfoOpen } = this.state
+        const { isAccountInfoOpen, copied, confirmBurn } = this.state
 
 
         return (
@@ -45,19 +48,28 @@ export default class BurnerWalletView extends PureComponent<
                         onClick={event => this.toggleAccountInfo(event)}
                         title="Show More Account Info"
                     >
-                        <img src={Caret} className={isAccountInfoOpen ? 'open' : ''} />{' '}Burner Wallet
+                        Burner Wallet{' '}<img src={Caret} className={isAccountInfoOpen ? 'open' : ''} />{isAccountInfoOpen ? ' (hide)' : ' (show)'}
                     </button>
                 </div>
                 {seedphrase && isAccountInfoOpen && (
                     <>
+                        <div className={confirmBurn ? "overlay": "hidden"}>
+                            <div className="centered">
+                                <p>Sure to burn?</p>
+                                <a className="btn" onClick={() => burnWallet()}>Yes</a>
+                                <a className="btn" onClick={() => this.setState({confirmBurn: false})}>No</a>
+                            </div>
+                        </div>
                         <div className="seedphrase">
-                            <code>{seedphrase}</code>
+                            <b>Mnemonic</b>
+                            <CopyToClipboard text={seedphrase} onCopy={() => this.setState({copied: true})}><code>{seedphrase}</code></CopyToClipboard>
+                            <span>{copied ? 'Seedphrase Copied to Clipboard!' : ''}</span>
                             <p className="seedphraseHelp">
                                 You can use this seed phrase to import this burner wallet account into other wallets, e.g. MetaMask."
                             </p>
                         </div>
-                        <div className="row">
-                            <a className="btn" onClick={() => burnWallet()}>🔥 Burn Wallet 🔥</a>
+                        <div className="row center">
+                            <a className="btn" onClick={() => this.setState({confirmBurn: true})}>🔥 Burn Wallet 🔥</a>
                         </div>
                     </>
                 )}

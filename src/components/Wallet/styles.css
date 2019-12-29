@@ -8,6 +8,11 @@
     height: auto;
     overflow: hidden;
     padding: 5px 10px;
+    width: 100%;
+}
+
+.center {
+    text-align: center;
 }
 
 .menu {
@@ -136,6 +141,7 @@
     padding: 0 10px;
 }
 
+.account .overlay .btn,
 .tools .overlay .btn {
     position: relative;
     top: unset;
@@ -534,6 +540,10 @@ label.switch input:checked + .slider:before {
     padding: 5px;
 }
 
+.account canvas {
+    margin-top: 10px;
+}
+
 .account > div:first-of-type {
     flex: 0 0 85%;
 }
@@ -552,8 +562,9 @@ label.switch input:checked + .slider:before {
 }
 
 .accountType {
-    width: 100%;
-    margin-left: calc(1.5rem + 10px);
+    width: 60%;
+    margin-left: 45px;
+    margin-top: -10px;
     font-size: 10px;
     font-weight: bold;
     color: #eee;
@@ -588,20 +599,27 @@ label.switch input:checked + .slider:before {
 }
 
 .seedphrase {
-    margin-top: 15px;
-    margin-left: calc(1.5rem + 7.5px);
-    margin-right: calc(1.5rem + 7.5px);
+    margin: 15px;
 }
 
 .seedphrase code {
     display: block;
     text-align: center;
-    padding: 15px 30px;
+    padding: 15px;
     border: 1px solid #eee;
     margin-bottom: 7.5px;
     word-break: normal;
     color: #fff;
     font-size: 11px;
+    cursor: pointer;
+}
+
+.seedphrase span {
+    font-size: 10px;
+    text-align: right;
+    width: 100%;
+    display: block;
+    margin-bottom: 10px;
 }
 
 .seedphraseHelp {
