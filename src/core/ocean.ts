@@ -1,4 +1,4 @@
-import { Ocean, DDO/*, Logger*/ } from "@oceanprotocol/squid";
+import { Ocean, DDO /*, Logger*/ } from "@oceanprotocol/squid";
 import axios from "axios";
 import Web3 from "web3";
 import { gql } from "apollo-boost";
@@ -27,19 +27,19 @@ export interface FaucetResponse {
 
 export async function requestFromFaucet(account: string, faucetUri: string) {
   // try {
-    const url = `${faucetUri}/faucet`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        address: account,
-        agent: "commons"
-      })
-    });
-    return response.json();
+  const url = `${faucetUri}/faucet`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      address: account,
+      agent: "commons"
+    })
+  });
+  return response.json();
   // } catch (error) {
   //   Logger.error("requestFromFaucet", error.message);
   //   throw new Error(error);
@@ -140,16 +140,20 @@ export const getAssetsByAccount = (
     } else {
       // TODO: await ocean.assets.resolve(`did:op:${event.id.substring(2)}`)
       getDIDRegistryEvents(ocean, account)
-        .then(events => resolve(events.map(event => {
-          return {
-            id: event.returnValues._did,
-            owner: event.returnValues._owner,
-            checksum: event.returnValues._checksum,
-            value: event.returnValues._value,
-            lastUpdatedBy: event.returnValues._lastUpdatedBy,
-            lastBlockUpdated: event.returnValues._blockNumberUpdated
-          }
-        })))
+        .then(events =>
+          resolve(
+            events.map(event => {
+              return {
+                id: event.returnValues._did,
+                owner: event.returnValues._owner,
+                checksum: event.returnValues._checksum,
+                value: event.returnValues._value,
+                lastUpdatedBy: event.returnValues._lastUpdatedBy,
+                lastBlockUpdated: event.returnValues._blockNumberUpdated
+              };
+            })
+          )
+        )
         .catch(error => reject(error));
     }
   });
@@ -158,21 +162,23 @@ export const getUserAssets = (
   ocean: Ocean,
   account: string,
   graphqlClient?: any
-  ) =>
-    new Promise<Array<DDO>>(async (resolve, reject) => {
-      console.log('getUserAssets ****')
-      try {
-        const assetList = await getAssetsByAccount(ocean, account, graphqlClient);
-        console.log('getUserAssets', assetList);
-        const assets: Array<DDO> = [];
-        for (const asset of assetList) {
-          assets.push(await ocean.assets.resolve(`did:op:${asset.id.substring(2)}`));
-        }
-        resolve(assets);
-      } catch (error) {
-        reject(error);
+) =>
+  new Promise<Array<DDO>>(async (resolve, reject) => {
+    console.log("getUserAssets ****");
+    try {
+      const assetList = await getAssetsByAccount(ocean, account, graphqlClient);
+      console.log("getUserAssets", assetList);
+      const assets: Array<DDO> = [];
+      for (const asset of assetList) {
+        assets.push(
+          await ocean.assets.resolve(`did:op:${asset.id.substring(2)}`)
+        );
       }
-    });
+      resolve(assets);
+    } catch (error) {
+      reject(error);
+    }
+  });
 
 export const getConsumedAssets = async (
   ocean: Ocean,

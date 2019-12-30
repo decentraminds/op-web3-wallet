@@ -36,26 +36,31 @@ export default class Assets extends React.Component<IAssetsProps, IAssetsState> 
 					<Spinner message="Getting Assets..." />
 				):(
 	                <>
+						<h3>Datasets Owned</h3>
+						<article className="assetList">
+							<div className="row">
+								<div className="twenty">Date</div>
+								<div>Name</div>
+								<div className="twenty">Datafiles</div>
+								<div className="twenty">Type</div>
+							</div>
 	                  	{assets
 	                      	.map((asset: any) => {
 	                          	const { attributes } = asset.findServiceByType ? asset.findServiceByType('metadata') : asset
 	                          	const { main } = attributes
 	                          	return (
-		                            <article className="assetList">
-		                              	<a href={`/asset/${asset.id}`} target="_blank">
-		                              		<div>
-				                              	<div>{main.name}</div>
-				                              	<div
-				                              		className="date"
-				                              		title={`Published on ${main.datePublished}`}>
-			                              			{moment(main.datePublished, 'YYYYMMDD').fromNow()}
-			                              		</div>
-		                              		</div>
-		                              	</a>
-		                            </article>
+	                              	<a href={`/asset/${asset.id}`} target="_blank">
+	                              		<div className="row">
+											<div className="twenty">{moment(main.datePublished).format('DD/MM/YYYY')}</div>
+			                              	<div>{main.name}</div>
+											<div className="twenty">{main.files.length}</div>
+											<div className="twenty">{main.type}</div>
+	                              		</div>
+	                              	</a>
 	                          	)
 	                      	}
 	                  	)}
+						</article>
 	                </>
               	)}
             </>
