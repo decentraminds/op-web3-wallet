@@ -1,0 +1,15 @@
+Type: Jupyter Notebook Extension
+Compatibility: 3.x, 4.x, 5.x, 6.x
+Name: Data Wallet
+Main: main.js
+Icon: icon.png
+Link: README.md
+Description: |
+  Data Wallet
+Parameters:
+- name: data_wallet.run_on_kernel_ready
+  description: |
+    Toggle wallet whenever a kernel_ready.Kernel event is fired. See readme
+    for further details.
+  input_type: checkbox
+  default: true
