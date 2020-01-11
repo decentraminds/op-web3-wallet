@@ -60,7 +60,7 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
           return (
               <div className="settings">
                 <div className="top">
-                  <a className="btn back-btn" onClick={() => { this.toggleSettingsPage('') } }>Back</a>
+                  <a className="wbtn back-btn" onClick={() => { this.toggleSettingsPage('') } }>Back</a>
                 </div>
                 <h3>Settings Page</h3>
                 <Field label="Marketplace ID:">
@@ -86,7 +86,7 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
                     </label>
                 </Field>
                 <div className="bottom">
-                    <a className="btn">Update Settings</a>
+                    <a className="wbtn">Update Settings</a>
                 </div>
               </div>
             )
@@ -150,15 +150,15 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
                                 <>
                                   {error || confirm ? (
                                     <><p>{loadingStatus}</p>
-                                    <a className="btn" onClick={() => this.handleBoxRequest(false)}>Ok</a></>
+                                    <a className="wbtn" onClick={() => this.handleBoxRequest(false)}>Ok</a></>
                                   ):(
                                     <Spinner message={loadingStatus} />
                                   )}
                                 </>
                             ):(
                                 <><p>{`Shower yourself with some ETH and OCEAN for Ocean's ${network.toUpperCase()} network.`}</p>
-                                <a className="btn" onClick={() => this.requestFaucetTokens(settings.faucetURI, ocean, account)}>Yes</a>
-                                <a className="btn" onClick={() => this.handleBoxRequest(false)}>Cancel</a></>
+                                <a className="wbtn" onClick={() => this.requestFaucetTokens(settings.faucetURI, ocean, account)}>Yes</a>
+                                <a className="wbtn" onClick={() => this.handleBoxRequest(false)}>Cancel</a></>
                             )}
                         </div>
                     </div>

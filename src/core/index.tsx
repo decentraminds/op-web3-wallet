@@ -82,6 +82,8 @@ export default class Core {
 
   public renderModal() {
     const el = document.createElement("div");
+    el.style.position = 'relative';
+    el.style.zIndex = '100';
     el.id = WEB3_WALLET_MODAL_ID;
     document.body.appendChild(el);
     

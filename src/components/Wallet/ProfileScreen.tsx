@@ -93,7 +93,7 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
             {page ? (
               <div className="default">
                 <div className="top">
-                  <a className="btn back-btn" onClick={() => { this.toggleScreen('') } }>Back</a>
+                  <a className="wbtn back-btn" onClick={() => { this.toggleScreen('') } }>Back</a>
                 </div>
                 {this.showScreen()}
               </div>
@@ -103,13 +103,13 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
                 {!box && !isBurner && (
                     <div className={boxRequest ? "overlay" : "hidden" } onClick={() => this.handleBoxRequest(false)}>
                     {name ? (
-                        <a className="btn" onClick={() => {
+                        <a className="wbtn" onClick={() => {
                             this.setState({ isLoading: true });
                             screenProps.access3box().then((box) => this.setState({ isLoading: false }))
                             this.handleBoxRequest(false)
                         }}>Login to 3box</a>
                     ):(
-                        <a className="btn" onClick={() => { console.log('Create 3box profile'); ; this.handleBoxRequest(false)}}>Create a 3box Profile</a>
+                        <a className="wbtn" onClick={() => { console.log('Create 3box profile'); ; this.handleBoxRequest(false)}}>Create a 3box Profile</a>
                     )}
                     </div>
                 )}
@@ -174,18 +174,18 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
                     <div className="row">
                     <p className="desc">{description || "Empty Bio"}</p>
                     {/* screenProps.canEdit ?
-                        <a className="btn" onClick={() => {screenProps.setEdit(false)}}>Save Profile</a>
+                        <a className="wbtn" onClick={() => {screenProps.setEdit(false)}}>Save Profile</a>
                         :
-                        <a className="btn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
+                        <a className="wbtn" href={`https://3box.io/${account}`} target="_blank">{name ? "Edit 3box Profile":"Create 3box Profile"}</a>
                         */}
                         {!box ?
-                            (<a className={isBurner ? "btn disabled" : "btn"} onClick={async () => {
+                            (<a className={isBurner ? "wbtn disabled" : "wbtn"} onClick={async () => {
                                 this.setState({ isLoading: true });
                                 await screenProps.access3box()
                                 this.setState({ isLoading: false });
                             }}>{isBurner ? '3box (Disabled)':(name ? 'Login to 3box':'Create a 3box Profile')}</a>
                         ):(
-                            <a className="btn" onClick={async () => {
+                            <a className="wbtn" onClick={async () => {
                                 this.setState({ isLoading: true });
                                 await screenProps.openBoxSpace();
                                 this.setState({ isLoading: false });

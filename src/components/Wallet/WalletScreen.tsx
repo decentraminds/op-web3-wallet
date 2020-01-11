@@ -39,7 +39,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
         return (
             <div className="default">
               <div className="top">
-                <a className="btn back-btn" onClick={() => { this.togglePage('') } }>Back</a>
+                <a className="wbtn back-btn" onClick={() => { this.togglePage('') } }>Back</a>
               </div>
               <div className="message">
                 <BurnerWalletView account={account} seedphrase={seedphrase} burnWallet={burnWallet}/>
@@ -110,7 +110,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
                 <div className="action"><FontAwesomeIcon icon="caret-right" /></div>
               </div>
               <div className="row">
-                  <a className="btn" onClick={() => {
+                  <a className="wbtn" onClick={() => {
                       if(isBurner) {
                           this.togglePage('wallet_provider')
                       }

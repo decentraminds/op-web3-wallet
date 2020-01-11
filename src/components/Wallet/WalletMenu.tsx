@@ -10,7 +10,7 @@ export default class WalletMenu extends React.Component<any, any> {
         return(
             <div>
                 <div className="top">
-                  <a className="btn logout-btn" onClick={() => { logOut(false); } }>Logout</a>
+                  <a className="wbtn logout-btn" onClick={() => { logOut(false); } }>Logout</a>
                 </div>
                 <div className="menu">
                 <div className="menu-item">

@@ -56,8 +56,8 @@ export default class BurnerWalletView extends PureComponent<
                         <div className={confirmBurn ? "overlay": "hidden"}>
                             <div className="centered">
                                 <p>Sure to burn?</p>
-                                <a className="btn" onClick={() => burnWallet()}>Yes</a>
-                                <a className="btn" onClick={() => this.setState({confirmBurn: false})}>No</a>
+                                <a className="wbtn" onClick={() => burnWallet()}>Yes</a>
+                                <a className="wbtn" onClick={() => this.setState({confirmBurn: false})}>No</a>
                             </div>
                         </div>
                         <div className="seedphrase">
@@ -69,7 +69,7 @@ export default class BurnerWalletView extends PureComponent<
                             </p>
                         </div>
                         <div className="row center">
-                            <a className="btn" onClick={() => this.setState({confirmBurn: true})}>🔥 Burn Wallet 🔥</a>
+                            <a className="wbtn" onClick={() => this.setState({confirmBurn: true})}>🔥 Burn Wallet 🔥</a>
                         </div>
                     </>
                 )}

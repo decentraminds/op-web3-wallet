@@ -185,7 +185,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       // Default network for burner wallet
       this.network = 'local';
     }
-    console.log('SELECTED NETWORK', this.network)
     // get subgraph config
     const chain = supportedChains.find((chain) => chain.network === this.network);
     let graphqlClient;
@@ -209,21 +208,18 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
     // // subscribe to connect
     this.web3Connect.on("connect", (provider: any) => {
-      console.log('CONNECT TO WALLET', provider)
       this.onConnect(new Web3(provider), false);
     });
 
     // // subscribe to close
     this.web3Connect.on("close", () => {
-      console.log("Web3Connect Modal Closed"); // modal has closed
       // this.toggleModal();
       // this.eventManager.trigger("close");
       this.finishProcess().then(() => this.props.onClose());
     });
 
     // // subscribe to error
-    this.web3Connect.on("close", (error: any) => {
-      console.log("Web3Connect ERROR", error); // modal has closed
+    this.web3Connect.on("error", (error: any) => {
       this.finishProcess().then(() => this.onError(error));
     });
 
@@ -262,12 +258,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       loginWallet: this.connectWallet,
       loginBurnerWallet: this.connectBurner,
       logout: () => {
-        console.log('Calling logout')
         this.resetState()
       },
       burnWallet: () => {
         if (this.burnerWalletConnect) {
-          console.log('BURN WALLET')
           this.burnerWalletConnect.burn()
           this.resetState()
         }
@@ -297,10 +291,14 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
   public componentDidMount() {
     // console.log('CORE mounted')
+    const el = document.getElementById('WEB3_CONNECT_MODAL_ID')
+    if (el != null) {
+      el.style.position = 'relative';
+      el.style.zIndex = '100';
+    }
   }
 
   private finishProcess = () => {
-    console.log('FINISH PROCESS')
     return new Promise<any>((resolve, reject) => {
       this.setState({
         isLoading: false,
@@ -349,7 +347,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   // };
 
   private connectBurner = async () => {
-    console.log('==connectBurner')
     if(this.burnerWalletConnect) {
       let httpProviderURI;
       if (this.oceanOptions && this.oceanOptions.enabled) {
@@ -358,7 +355,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         let chain = supportedChains.find((chain) => chain.network == this.network);
         httpProviderURI = chain ? chain.rpc_url : 'http://0.0.0.0:8545';
       }
-      console.log('==connectBurner provider', httpProviderURI)
       try {
         const web3 = await this.burnerWalletConnect.login(httpProviderURI, this.nextProcessStep);
         this.onConnect(web3, true);
@@ -371,16 +367,11 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   }
 
   private connectWallet = async () => {
-    console.log('==connectWallet==')
     this.nextProcessStep(1, 'loginWallet');
     this.web3Connect.toggleModal()
   }
 
   private onError = async (error: any) => {
-    console.log('onError', error)
-  //   if (this.show) {
-  //     await this.toggleModal();
-  //   }
     this.eventManager.trigger("error", error);
   };
 
@@ -389,9 +380,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   // }
 
   private onConnect = async (web3: Web3, isBurner: boolean) => {
-    console.log('onConnect')
     web3.eth.getAccounts().then(accounts => {
-      console.log('ACCOUNTS', accounts)
       if (isBurner) {
         // TODO: inject web3 into the browser
         // window.ethereum = web3;
@@ -428,7 +417,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     if (ocean) {
       getBalancefromOceanNetwork(ocean).then((balance) => {
         const { eth, ocn } = balance;
-        console.log('OCN BALANCE', eth, ocn)
         this.setState({
           mkplBalance: {
             eth: Web3.utils.fromWei(eth.toString(10), 'ether'),
@@ -443,7 +431,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     const chain = supportedChains.find((chain) => chain.network == 'mainnet');
     const web3 = new Web3(chain ? chain.rpc_url : 'http://0.0.0.0:8545');
     const balance = await web3.eth.getBalance(account, 'latest');
-    console.log('MAINNET BALANCE', balance);
     this.setState({ balance: { 
       eth: web3.utils.fromWei(balance, 'ether'),
       ocn: "0"
@@ -456,14 +443,12 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     const { settings } = this.state;
     if(!settings.renderUniswap) this.nextProcessStep(1, 'toggleUniswap');
     settings.renderUniswap = !settings.renderUniswap;
-    console.log('Toggle Uniswap iFrame', settings)
     this.setState({ settings });
   }
 
   private toggleEditProfile = async () => {
     const { settings } = this.state;
     settings.editProfile = !settings.editProfile;
-    console.log('Toggle EditProfile', settings)
     this.setState({ settings });
   }
 
@@ -484,7 +469,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   };
 
   private resetState = () => {
-    console.log('CALLING resetState')
     // this.updateState({ ...INITIAL_STATE });
     this.setState( INITIAL_WALLET_STATE );
     this.eventManager.trigger("disconnect");
@@ -535,17 +519,17 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       let spaceInstance;
       if (!space) {
         console.log('Asking for a 3box space');
-        const spaces = await BoxUtils.getSpaces(account);
-        if (spaces.includes(mkplId)) {
+        // const spaces = await BoxUtils.getSpaces(account);
+        // if (spaces.includes(mkplId)) {
           this.nextProcessStep(1, 'openBox');
-          spaceInstance = await BoxUtils.open3boxSpace(box, mkplId);
+          spaceInstance = await BoxUtils.open3boxSpace(box || rs.box, mkplId);
           this.setState({ space: spaceInstance });
-        }
+        // }
       }
       this.finishProcess();
       return { box: box || rs.box, space: space || spaceInstance }
     } catch (error) {
-      console.log('ERROR trying to connect to 3box');
+      console.log('ERROR trying to connect to 3box', error.message);
       this.finishProcess();
       return {};
     }

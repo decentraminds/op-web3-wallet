@@ -121,7 +121,7 @@
     width: 100%;
 }
 
-.profile-content-area .row .btn {
+.profile-content-area .row .wbtn {
     margin-top: 40px;
 }
 
@@ -148,8 +148,8 @@
     padding: 0 10px;
 }
 
-.account .overlay .btn,
-.tools .overlay .btn {
+.account .overlay .wbtn,
+.tools .overlay .wbtn {
     position: relative;
     top: unset;
     transform: none;
@@ -316,7 +316,7 @@
     z-index: 2;
 }
 
-.overlay .btn {
+.overlay .wbtn {
     position: absolute;
     top: 50%;
     transform: translate(-50%);
@@ -327,7 +327,7 @@
     display: none;
 }
 
-.btn {
+.wbtn {
     border-radius: 5px;
     padding: 10px;
     background-color: #1187c8;
@@ -336,7 +336,7 @@
     display: inline-block;
 }
 
-.btn:hover {
+.wbtn:hover {
     background-color: #1187c8;
     color: #fff;
 }
