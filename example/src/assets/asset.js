@@ -2,41 +2,11 @@ const oneOcean = '1000000000000000000'
 const free = '0'
 
 const asset = {
-  base: {
-    author: 'Mario',
+  additionalInformation: {
     categories: ['image'],
-    checksum: '',
     copyrightHolder: 'Unknown',
-    dateCreated: '2012-02-01T10:55:11Z',
     description: 'EXAMPLE ONLY ',
-    files: [
-      {
-        checksum: '2bf9d229d110d1976cdf85e9f3256c7f',
-        checksumType: 'MD5',
-        compression: 'zip',
-        contentLength: 12057507,
-        contentType: 'application/zip',
-        encoding: 'UTF-8',
-        index: 0,
-        url:
-          'https://s3.amazonaws.com/datacommons-seeding-us-east/10_Monkey_Species_Small/assets/training.zip'
-      },
-      {
-        checksum: '354d19c0733c47ef3a6cce5b633116b0',
-        checksumType: 'MD5',
-        contentLength: 928,
-        contentType: 'text/txt',
-        index: 1,
-        resourceId: 'test',
-        url:
-          'https://s3.amazonaws.com/datacommons-seeding-us-east/10_Monkey_Species_Small/assets/monkey_labels.txt',
-      },
-      {
-        index: 2
-      }
-    ],
     inLanguage: 'en',
-    license: 'CC0: Public Domain',
     links: [
       {
         name: 'example model',
@@ -61,11 +31,39 @@ const asset = {
           'https://s3.amazonaws.com/datacommons-seeding-us-east/10_Monkey_Species_Small/links/sample/sample.zip',
       }
     ],
+    tags: ['image data', 'classification', 'animals'],
+    workExample: 'image path, id, label'
+  },
+  main: {
+    author: 'MyLittleOcean',
+    dateCreated: '2012-02-01T10:55:11Z',
+    files: [
+      {
+        checksum: '2bf9d229d110d1976cdf85e9f3256c7f',
+        checksumType: 'MD5',
+        compression: 'zip',
+        contentLength: '12057507',
+        contentType: 'application/zip',
+        encoding: 'UTF-8',
+        index: 0,
+        url:
+          'https://s3.amazonaws.com/datacommons-seeding-us-east/10_Monkey_Species_Small/assets/training.zip'
+      },
+      {
+        checksum: '354d19c0733c47ef3a6cce5b633116b0',
+        checksumType: 'MD5',
+        contentLength: '928',
+        contentType: 'text/txt',
+        index: 1,
+        resourceId: 'test',
+        url:
+          'https://s3.amazonaws.com/datacommons-seeding-us-east/10_Monkey_Species_Small/assets/monkey_labels.txt',
+      }
+    ],
+    license: 'CC0: Public Domain',
     name: 'Big Kahuna Burgers Stores locations',
     price: oneOcean,
-    tags: ['image data', 'classification', 'animals'],
-    type: 'dataset',
-    workExample: 'image path, id, label',
+    type: 'dataset'
   }
 }
 

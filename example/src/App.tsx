@@ -152,6 +152,10 @@ class App extends React.Component<any, any> {
     ...INITIAL_STATE
   }
 
+  public componentDidMount() {
+    setInterval(() => this.getBalance(), 5000);
+  }
+
   public onConnect = async (provider: any) => {
     const web3: any = new Web3(provider)
 
@@ -421,44 +425,66 @@ class App extends React.Component<any, any> {
       if (ocnBalance === 0) {
         await this.state.ocean.accounts.requestTokens(accounts[0], 10)
       }
-      this.getBalance()
+      // this.getBalance()
     } catch (error) {
       console.error(error.message)
     }
   }
 
   public getBalance = async () => {
-    const accounts = await this.state.ocean.accounts.list()
-    const account = accounts[0]
-    const balance = await account.getBalance()
-    const { eth, ocn } = balance
-    this.setState({ ethBalance: eth, ocnBalance: ocn })
+    const { ocean } = this.state
+    if (ocean) {
+      const accounts = await this.state.ocean.accounts.list()
+      const account = accounts[0]
+      const balance = await account.getBalance()
+      const { eth, ocn } = balance
+      this.setState({ ethBalance: Web3.utils.fromWei(eth.toString(10), 'ether'), ocnBalance: ocn })
+    }
   }
 
   public consumeAsset = async () => {
     try {
+      const { ocean } = this.state
       // get all accounts
-      const accounts = await this.state.ocean.accounts.list()
+      const accounts = await ocean.accounts.list()
       // get first asset from search results
       const consumeAsset = this.state.results[0]
       console.log('consumeAsset', consumeAsset)
       // get service we want to execute
-      const service = consumeAsset.findServiceByType('Access')
+      const service = consumeAsset.findServiceByType('access')
       // order service agreement
-      const agreement = await this.state.ocean.assets.order(
-        consumeAsset.id,
-        service.serviceDefinitionId,
-        accounts[0]
-      ).next((publishingStep: number) => console.log('Hit next', publishingStep))
+      const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
+          accounts[0].id
+      )
+      const agreement = agreements.find((element: any) => {
+          return element.did === consumeAsset.id
+      })
+      let agreementId
+
+      if (agreement) {
+          ;({ agreementId } = agreement)
+      } else {
+          agreementId = await ocean.assets
+              .order(consumeAsset.id, service.index, accounts[0])
+              .next((publishingStep: number) => console.log('Hit next', publishingStep))
+      }
+      // const agreement = await this.state.ocean.assets.order(
+      //   consumeAsset.id,
+      //   service.serviceDefinitionId,
+      //   accounts[0]
+      // ).next((publishingStep: number) => console.log('Hit next', publishingStep))
+
       // consume it
-      await this.state.ocean.assets.consume(
-        agreement,
+      const index = 0 // Just the first file
+      const path = await ocean.assets.consume(
+        agreementId,
         consumeAsset.id,
-        service.serviceDefinitionId,
+        service.index,
         accounts[0],
         '',
-        0
+        index
       )
+      console.log('Consumed Asset path', path)
     } catch (error) {
       console.error(error.message)
     }
@@ -504,7 +530,8 @@ class App extends React.Component<any, any> {
                 <SLanding center>
                   <OPWallet.Button
                     label={!ocean ? "Connect": "Connecting..."}
-                    network="pacific"
+                    mkplId="DecentramindsMkpl"
+                    network="nile"
                     walletOptions={{
                       portisEnabled: process.env.REACT_APP_PORTIS_APP_ID || false,
                       portisAppId: process.env.REACT_APP_PORTIS_APP_ID,
@@ -512,7 +539,8 @@ class App extends React.Component<any, any> {
                     }}
                     oceanOptions={{
                       enabled: true,
-                      settings: opOptions
+                      settings: opOptions,
+                      faucetURI
                     }}
                     onWeb3Connected={(provider: any) => {
                       this.onConnect(provider)
@@ -520,7 +548,6 @@ class App extends React.Component<any, any> {
                     onOceanConnected={(ocean: any) => {
                       this.pluginOCean(ocean)
                       this.getBalance()
-
                     }}
                     onDisconnect={() => {
                       this.setState({

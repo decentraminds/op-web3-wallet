@@ -92,6 +92,15 @@ const supportedChains: IChainData[] = [
     rpc_url: 'https://pacific.oceanprotocol.com'
   },
   {
+    name: 'Nile Testnet (ocean)',
+    short_name: 'eth',
+    chain: 'NETH',
+    network: 'nile',
+    chain_id: 8995,
+    network_id: 8995,
+    rpc_url: 'https://nile.dev-ocean.com'
+  },
+  {
     name: 'Spree Testnet',
     short_name: 'spree',
     chain: 'SETH',

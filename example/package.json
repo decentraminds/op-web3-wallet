@@ -11,12 +11,12 @@
     "react-dom": "^16.8.6",
     "react-scripts-ts": "^4.0.8",
     "styled-components": "4.2.0",
-    "web3": "^1.2.2"
+    "web3": "^1.2.4"
   },
   "scripts": {
     "bootstrap": "npm install && npm run link",
     "link": "npm link ../",
-    "start": "npm run link && SKIP_PREFLIGHT_CHECK=true NODE_OPTIONS=--max_old_space_size=4096 react-scripts-ts start",
+    "start": "SKIP_PREFLIGHT_CHECK=true NODE_OPTIONS=--max_old_space_size=4096 react-scripts-ts start",
     "build": "NODE_OPTIONS=--max_old_space_size=4096 react-scripts-ts build",
     "test": "react-scripts-ts test --env=jsdom",
     "eject": "react-scripts-ts eject"
@@ -25,6 +25,7 @@
     "@types/ethereumjs-util": "^5.2.0",
     "@types/jest": "^23.3.12",
     "@types/node": "^10.12.18",
+    "@types/node-fetch": "^2.5.4",
     "@types/prop-types": "^15.5.8",
     "@types/react": "^16.7.20",
     "@types/react-dom": "^16.0.12",
