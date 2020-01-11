@@ -62,11 +62,12 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
     const { account, balance, mkplBalance, isBurner } = screenProps.context;
     const { page  } = this.state
     // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
-    const { name, emoji, employer, location, image, job } = screenProps.boxProfile;
+    const { name, emoji, employer, location, image, job, sector } = screenProps.boxProfile;
     const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
     const avatarClass = (image && image.length > 0) ? 'hover-prof' : 'hover-none';
 
     const fullName = `${name || "John D. Doe"} ${emoji || ""}`
+    const institution = employer ? (employer + (sector ? (` - ${sector}`):'')):(sector ? sector:'')
 
     return (
       <>{page ? this.showScreen():(<div>
@@ -80,7 +81,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
               <div className="info">
                 <p>{fullName}</p>
                 <span>{job || "No Role"}</span>
-                <span>{employer || location || "No Affiliate Institution"}</span>
+                <span>{institution || location || "No Affiliate Institution"}</span>
               </div>
           </div>
         </div>

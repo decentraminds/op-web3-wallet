@@ -24,6 +24,7 @@ interface IWalletState {
   hasAccount: boolean
   canEdit: boolean
   boxProfile: any
+  isAppProfileDefault: boolean
 }
 
 const WalletNavigator = createNavigator(
@@ -56,7 +57,8 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
     state: IWalletState = {
       hasAccount: false,
       canEdit: false,
-      boxProfile: {}
+      boxProfile: {},
+      isAppProfileDefault: false
     }
 
     componentDidMount = async () => {
@@ -67,8 +69,14 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
         if (account.length > 0) BoxUtils.getSpaces(account);
         const space = await BoxUtils.getBoxSpace(account, mkplId);
         console.log('Marketplace space', mkplId, space)
-
-        this.setState({ boxProfile });
+        const isAppProfileDefault = space ? space.isAppProfileDefault:false;
+        if (space && isAppProfileDefault) {
+          boxProfile.sector = space.sector
+        }
+        this.setState({ 
+          boxProfile: isAppProfileDefault ? Object.assign(boxProfile, space):(space ? Object.assign(space, boxProfile):boxProfile),
+          isAppProfileDefault
+        });
       }
       nextProcessStep(-1);
     }
@@ -94,7 +102,8 @@ class Wallet extends React.Component<IWalletProps, IWalletState> {
     openBoxSpace = async () => {
       const { mkplId, isBurner, box, space, updateState } = this.context;
       if (box && !space && !isBurner) {
-        updateState({ space: await BoxUtils.open3boxSpace(box, mkplId) });
+        const openedSpace = await BoxUtils.open3boxSpace(box, mkplId);
+        updateState({ space: openedSpace });
       }
     }
 
