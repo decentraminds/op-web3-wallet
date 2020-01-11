@@ -124,6 +124,7 @@ interface IAppState {
   showModal: boolean
   pendingRequest: boolean
   result: any | null
+  wallet: any
   ocean: any
   ethBalance: number
   ocnBalance: number
@@ -141,6 +142,7 @@ const INITIAL_STATE: IAppState = {
   showModal: false,
   pendingRequest: false,
   result: null,
+  wallet: null,
   ocean: null,
   ethBalance: 0,
   ocnBalance: 0,
@@ -153,7 +155,68 @@ class App extends React.Component<any, any> {
   }
 
   public componentDidMount() {
+    this.mountWallet();
     setInterval(() => this.getBalance(), 5000);
+  }
+
+  public mountWallet = () => {
+    const wallet = new OPWallet.Core({
+      mkplId: "DecentramindsMkpl",
+      network: 'nile',
+      walletOptions: {
+        portisEnabled: process.env.REACT_APP_PORTIS_APP_ID ? true:false,
+        portisAppId: process.env.REACT_APP_PORTIS_APP_ID,
+        torusEnabled: true
+      },
+      oceanOptions: {
+        enabled: true,
+        settings: opOptions,
+        faucetURI
+      }
+    })
+    wallet.on("web3connected", (provider: any) => {
+      this.onConnect(provider);
+    });
+    wallet.on("oceanconnected", (ocean: any) => {
+      this.pluginOCean(ocean);
+      this.getBalance();
+    });
+    wallet.on("boxconnected", (box: any) => {
+      console.log('3box instance', box);
+    });
+    wallet.on("disconnect", () => {
+      this.setState(this.setState({
+        fetching: false,
+        address: '',
+        web3: null,
+        connected: false,
+        chainId: -1,
+        networkId: 1,
+        assets: [],
+        showModal: false,
+        pendingRequest: false,
+        result: null,
+        ocean: null,
+        ethBalance: 0,
+        ocnBalance: 0,
+        results: []
+      }), () => console.log('Disconnected from wallet'))
+    });
+    wallet.on("close", () => console.log('Wallet closed'));
+    wallet.on("error", (error: Error) => {
+      console.error(error); // tslint:disable-line
+    });
+
+    this.setState({ wallet })
+  }
+
+  public toggleWallet = () => {
+    const { wallet } = this.state;
+    if (wallet) {
+      wallet.toggleModal();
+    } else {
+      this.mountWallet();
+    }
   }
 
   public onConnect = async (provider: any) => {
@@ -361,7 +424,23 @@ class App extends React.Component<any, any> {
     if (web3 && web3.currentProvider && web3.currentProvider.close) {
       await web3.currentProvider.close()
     }
-    this.setState({ ...INITIAL_STATE })
+    // this.setState({ ...INITIAL_STATE })
+    this.setState({
+      fetching: false,
+      address: '',
+      web3: null,
+      connected: false,
+      chainId: -1,
+      networkId: 1,
+      assets: [],
+      showModal: false,
+      pendingRequest: false,
+      result: null,
+      ocean: null,
+      ethBalance: 0,
+      ocnBalance: 0,
+      results: []
+    })
   }
 
   public registerAsset = async () => {
@@ -382,7 +461,7 @@ class App extends React.Component<any, any> {
 
   public searchAssets = async () => {
     try {
-      const search = await this.state.ocean.assets.search('kahuna')
+      const search = await this.state.ocean.assets.search('ecuadorian')
       this.setState({ results: search.results })
       console.log(search)
       alert(
@@ -515,6 +594,7 @@ class App extends React.Component<any, any> {
             address={address}
             chainId={chainId}
             killSession={this.resetApp}
+            toggleWallet={this.toggleWallet}
           />
           <SContent>
               <SLanding center>
@@ -528,7 +608,10 @@ class App extends React.Component<any, any> {
 
               {!web3 ? (
                 <SLanding center>
-                  <OPWallet.Button
+                  <STestButton left onClick={this.toggleWallet}>
+                      {!ocean ? "Connect": "Connecting..."}
+                  </STestButton>
+                  {/* <OPWallet.Button
                     label={!ocean ? "Connect": "Connecting..."}
                     mkplId="DecentramindsMkpl"
                     network="nile"
@@ -560,7 +643,7 @@ class App extends React.Component<any, any> {
                     onError={(error: Error) => {
                       console.error(error) // tslint:disable-line
                     }}
-                  />
+                  /> */}
                 </SLanding>
               ):(
                 <>

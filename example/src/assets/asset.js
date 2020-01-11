@@ -36,7 +36,7 @@ const asset = {
   },
   main: {
     author: 'MyLittleOcean',
-    dateCreated: '2012-02-01T10:55:11Z',
+    dateCreated: '2020-01-11T10:55:11Z',
     files: [
       {
         checksum: '2bf9d229d110d1976cdf85e9f3256c7f',
@@ -61,7 +61,7 @@ const asset = {
       }
     ],
     license: 'CC0: Public Domain',
-    name: 'Big Kahuna Burgers Stores locations',
+    name: 'Ecuadorian Monkey Species 2012',
     price: oneOcean,
     type: 'dataset'
   }

@@ -1,6 +1,7 @@
 import * as React from "react";
+import Web3 from 'web3';
 import { Field, Input, Select } from "rimble-ui";
-import { requestFromFaucet, airdropOceanTokens } from '../../core/ocean';
+import { requestFromFaucet, airdropOceanTokens, getBalancefromOceanNetwork } from '../../core/ocean';
 import supportedChains from "../../helpers/chains";
 import WalletMenu from "./WalletMenu";
 import Spinner from "../Spinner";
@@ -120,6 +121,11 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
             errorRaised = true;
             this.changeStatusMsg(rs.message, true);  
           } else {
+            let ethBalance = 0;
+            while (ethBalance === 0) {
+              const balance = await getBalancefromOceanNetwork(ocean);
+              ethBalance = parseFloat(Web3.utils.fromWei(balance.eth.toString(10), 'ether'));
+            }
             // TODO: validate if functions is enabled on active network
             this.changeStatusMsg('2/2 Dripping Ocean tokens...');
             await airdropOceanTokens(ocean);
