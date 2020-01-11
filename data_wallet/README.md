@@ -26,3 +26,12 @@ Cells are marked as initialization cells in their metadata, as
 
 The running of initialization cells on kernel ready is bound to the Jupyter
 event `kernel_ready.Kernel`.
+
+Installation instructions
+-------------------------
+
+* conda install -c conda-forge jupyter_contrib_nbextensions
+* mkdir op-web3-wallet
+* cp -R ../lib op-web3-wallet/lib
+* cp ../data_wallet ${HOME}/anaconda/envs/${YOUR_CONDA_ENV}/lib/python3.6/site-packages/jupyter_contrib_nbextensions/nbextensions/data_wallet
+* jupyter contrib nbextension install --user
