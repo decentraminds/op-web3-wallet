@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>My First jQuery Application</title>
+    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+    <script src="lib/index.js"></script>
+</head>
+<body>
+    <h1>Hello, Data Wallet!</h1>
+    <p>Empty</p>
+</body>
+<script>
+$(document).ready(function(){
+	var Core = OPWallet.default.Core
+	var wallet = new Core({
+        mkplId: 'decentramindsMkpl',
+        network: 'nile',
+        walletOptions: {
+          portisEnabled: true,
+          portisAppId: 'sfsdf',
+          torusEnabled: true
+        },
+        oceanOptions: {
+          enabled: true,
+          settings: { 
+          	nodeUri: 'https://nile.dev-ocean.com', 
+          	aquariusUri: 'https://aquarius.nile.dev-ocean.com', 
+          	brizoUri: 'https://brizo.nile.dev-ocean.com', 
+          	brizoAddress: '0x4aaab179035dc57b35e2ce066919048686f82972', 
+          	secretStoreUri: 'https://secret-store.nile.dev-ocean.com', 
+          	verbose: true },
+          faucetURI: 'https://faucet.nile.dev-ocean.com'
+        }
+    })
+    wallet.toggleModal()
+    
+});
+</script>
+</html>
