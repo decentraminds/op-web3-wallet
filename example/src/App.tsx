@@ -523,50 +523,55 @@ class App extends React.Component<any, any> {
 
   public consumeAsset = async () => {
     try {
-      const { ocean } = this.state
-      // get all accounts
-      const accounts = await ocean.accounts.list()
-      // get first asset from search results
+      const { /*ocean,*/ wallet } = this.state
+      // // get all accounts
+      // const accounts = await ocean.accounts.list()
+      // // get first asset from search results
       const consumeAsset = this.state.results[0]
       console.log('consumeAsset', consumeAsset)
-      // get service we want to execute
-      const service = consumeAsset.findServiceByType('access')
-      // order service agreement
-      const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
-          accounts[0].id
-      )
-      const agreement = agreements.find((element: any) => {
-          return element.did === consumeAsset.id
-      })
-      let agreementId
+      // // get service we want to execute
+      // const service = consumeAsset.findServiceByType('access')
+      // // order service agreement
+      // const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
+      //     accounts[0].id
+      // )
+      // const agreement = agreements.find((element: any) => {
+      //     return element.did === consumeAsset.id
+      // })
+      // let agreementId
 
-      if (agreement) {
-          ;({ agreementId } = agreement)
-      } else {
-          agreementId = await ocean.assets
-              .order(consumeAsset.id, service.index, accounts[0])
-              .next((publishingStep: number) => console.log('Hit next', publishingStep))
-      }
-      // const agreement = await this.state.ocean.assets.order(
+      // if (agreement) {
+      //     ;({ agreementId } = agreement)
+      // } else {
+      //     agreementId = await ocean.assets
+      //         .order(consumeAsset.id, service.index, accounts[0])
+      //         .next((publishingStep: number) => console.log('Hit next', publishingStep))
+      // }
+      // // const agreement = await this.state.ocean.assets.order(
+      // //   consumeAsset.id,
+      // //   service.serviceDefinitionId,
+      // //   accounts[0]
+      // // ).next((publishingStep: number) => console.log('Hit next', publishingStep))
+
+      // // consume it
+      // const index = 0 // Just the first file
+      // const path = await ocean.assets.consume(
+      //   agreementId,
       //   consumeAsset.id,
-      //   service.serviceDefinitionId,
-      //   accounts[0]
-      // ).next((publishingStep: number) => console.log('Hit next', publishingStep))
+      //   service.index,
+      //   accounts[0],
+      //   '',
+      //   index
+      // )
 
-      // consume it
-      const index = 0 // Just the first file
-      const path = await ocean.assets.consume(
-        agreementId,
-        consumeAsset.id,
-        service.index,
-        accounts[0],
-        '',
-        index
-      )
+      console.log('Wallet', wallet)
+      this.toggleWallet()
+      const path = await wallet.consumeAsset(consumeAsset, 0)
       console.log('Consumed Asset path', path)
     } catch (error) {
       console.error(error.message)
     }
+    this.toggleWallet()
   }
 
   public render = () => {

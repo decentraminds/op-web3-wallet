@@ -1,5 +1,6 @@
 import React from "react";
 import * as ReactDOM from "react-dom";
+import { DDO } from '@oceanprotocol/squid';
 import WalletCore from './Core';
 import { IWalletOptions, OceanOptions }from "../helpers/types";
 import EventManager from "./events";
@@ -30,6 +31,8 @@ export default class Core {
   private oceanOptions: OceanOptions = {} as any;
 
   public openBox?: () => Promise<any>;
+  public publishAsset?: (asset: any) => Promise<any>;
+  public consumeAsset?: (ddo: DDO, index: number) => Promise<any>;
 
   constructor(opts: ICoreOptions) {
 

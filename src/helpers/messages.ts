@@ -23,6 +23,14 @@ const processMessages = {
     "<br />Generating proof",
     "<br />Registering DID",
     "<br />Storing DDO"
+  ],
+  consumeAsset: [
+    '<br />Asking for agreement signature',
+    '<br />Agreement initialized',
+    '<br />Asking for two payment confirmations',
+    '<br />Payment confirmed. Requesting access',
+    '<br /> Access granted. Consuming file'
+    // 'Decrypting file URL...',
   ]
 };
 

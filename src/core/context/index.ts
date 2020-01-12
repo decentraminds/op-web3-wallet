@@ -64,6 +64,14 @@ export const Widget = React.createContext({
     message: '',
     processId: '',
     processStep: -1,
+    showAsset: false,
+    asset: null as any,
+    onConfirm: () => {
+        /* empty */
+    },
+    onCancel: () => {
+        /* empty */
+    }
 
 
 })

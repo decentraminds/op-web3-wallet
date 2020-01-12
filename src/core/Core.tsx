@@ -1,7 +1,7 @@
 import React from "react";
 import Web3 from "web3";
 import styled from "styled-components";
-import { Ocean } from '@oceanprotocol/squid';
+import { Ocean, DDO } from '@oceanprotocol/squid';
 import Web3Connect from "web3connect";
 import Portis from "@portis/web3";
 import Torus from "@toruslabs/torus-embed";
@@ -90,6 +90,10 @@ interface ICoreState {
   message: string
   processId: string
   processStep: number
+  showAsset: boolean
+  asset: any | undefined
+  onConfirm: () => void
+  onCancel: () => void
 }
 
 // const INITIAL_STATE = { show: false };
@@ -110,7 +114,9 @@ const INITIAL_WALLET_STATE = {
       ocn: "0"
   },
   network: '',
-  isBurner: false
+  isBurner: false,
+  showAsset: false,
+  asset: undefined
 }
 
 
@@ -280,12 +286,21 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       nextProcessStep: this.nextProcessStep,
       message: '',
       processId: '',
-      processStep: -1
+      processStep: -1,
+      showAsset: false,
+      asset: undefined,
+      onConfirm: () => {
+          /* empty */
+      },
+      onCancel: () => {
+          /* empty */
+      }
     }
 
     props.injectMethods({
       openBox: this.openBox,
-      publishAsset: this.publishAsset
+      publishAsset: this.publishAsset,
+      consumeAsset: this.consumeAsset
     }, true)
   }
 
@@ -474,6 +489,20 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     this.eventManager.trigger("disconnect");
   }
 
+  private resetConfirmModal = () => {
+    this.setState({
+      isLoading: false,
+      showAsset: false, 
+      asset: undefined,
+      onConfirm: () => {
+        /* empty */
+      },
+      onCancel: () => {
+          /* empty */
+      }
+    })
+  }
+
   ////////////////////////////////
   ////
   ////  Ocean processes
@@ -494,6 +523,73 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       throw new Error('You are not connected to the Marketplace Network');
     }
   }
+
+  public consumeAsset = async (ddo: DDO, index: number) =>
+    new Promise<any>((resolve, reject) => {
+      const { ocean } = this.state;
+      if (ocean) {
+        this.setState({ 
+          isLoading: true,
+          showAsset: true,
+          asset: Object.assign({}, ddo),
+          message: "Consume Asset",
+          onConfirm: async () => {
+            console.log('Should process trx')
+            this.setState({
+              showAsset: false, 
+              asset: undefined
+            })
+            try {
+              const accounts = await ocean.accounts.list();
+              const service = ddo.findServiceByType('access');
+
+              const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
+                  accounts[0].getId()
+              );
+              const agreement = agreements.find((element: any) => {
+                  return element.did === ddo.id
+              });
+
+              let agreementId;
+
+              if (agreement) {
+                  ;({ agreementId } = agreement)
+              } else {
+                  agreementId = await ocean.assets
+                    .order(ddo.id, service.index, accounts[0])
+                    .next((step: number) => this.nextProcessStep(1, 'consumeAsset'));
+              }
+              this.nextProcessStep(1, 'consumeAsset');
+
+              const path = await ocean.assets.consume(
+                  agreementId,
+                  ddo.id,
+                  service.index,
+                  accounts[0],
+                  '',
+                  index
+              );
+              console.log('Consumed asset path', path)
+              this.finishProcess();
+              this.resetConfirmModal();
+              resolve(path)
+            } catch (error) {
+              this.finishProcess();
+              this.resetConfirmModal();
+              reject(new Error(error.message))
+
+            }
+          },
+          onCancel: async () => {
+            console.log('Trx cancelled')
+            this.resetConfirmModal();
+            resolve('')
+          }
+        })
+      } else {
+        reject(new Error('You are not connected to the Marketplace Network'))
+      }
+    })
 
   ////////////////////////////////
   ////
@@ -537,6 +633,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
   public render() {
     const { settings, box, space, account } = this.state;
+    // setTimeout(() => this.consumeAsset({'an': 'asset'}, 0), 5000)
     return (
       <Widget.Provider value={this.state}>
         <Modal

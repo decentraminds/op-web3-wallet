@@ -5,6 +5,7 @@ import Providers from "./Providers";
 import Wallet from "./Wallet/index";
 import { Widget } from '../core/context';
 import Spinner from './Spinner';
+import Asset from './Asset';
 import {
   SimpleFunction,
   // IProviderCallback
@@ -284,7 +285,9 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
           >
             <SHeader>powered by <span className="logo">DECENTRAMINDS.ai</span></SHeader>
             <SClose onClick={onClose} href={"#"}>X</SClose>
-            {this.context.isLoading && (<Spinner message={this.context.message} />)}
+            {this.context.isLoading && (this.context.showAsset ? (
+              <Asset asset={this.context.asset} message={this.context.message} confirm onConfirm={() => this.context.onConfirm()} onCancel={() => this.context.onCancel()}/>)
+              :(<Spinner message={this.context.message} />))}
             <div style={{'display': this.context.isLoading ? 'none':'block'}}>
             {!this.context.web3 ? (
                 <Providers onLogIn={this.logIn} connectBurner={this.context.loginBurnerWallet} connectWallet={this.context.loginWallet}/>
