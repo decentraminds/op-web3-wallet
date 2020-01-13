@@ -12,6 +12,7 @@ interface IProfileScreenState {
   isLoading: boolean
   totalAssets: number
   totalConsumedAssets: number
+  totalFollowingUnions: number
   page: string
 }
 
@@ -28,12 +29,14 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
       isLoading: false,
       totalAssets: -1,
       totalConsumedAssets: -1,
+      totalFollowingUnions: -1,
       page: ''
     }
 
     componentDidMount() {
-      const { account, ocean, graphqlClient } = this.props.screenProps.context;
+      const { mkplId, account, ocean, graphqlClient } = this.props.screenProps.context;
       BoxUtils.isLoggedIn(account).then(boxLoggedIn => this.setState({ boxLoggedIn }));
+      BoxUtils.getFollowingUnions(mkplId, account).then((unions: any) => this.setState({ totalFollowingUnions: unions.length }))
       if (ocean) {
         getAccountTotalAssets(ocean, account, graphqlClient).then(
           (totalAssets) => this.setState({ totalAssets }));
@@ -78,7 +81,7 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
 
     render() {
         const { navigation, screenProps } = this.props;
-        const { boxRequest, /*boxLoggedIn,*/ totalAssets, totalConsumedAssets, isLoading, page } = this.state;
+        const { boxRequest, totalAssets, totalConsumedAssets, totalFollowingUnions, isLoading, page } = this.state;
         const { account, box, space, isBurner, settings } = screenProps.context;
         const { name, description, emoji, employer, location, image, job, sector } = screenProps.boxProfile;
         const profileImg = (image && image.length > 0) ? `https://ipfs.infura.io/ipfs/${image[0].contentUrl['/']}` : undefined;
@@ -168,9 +171,9 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
                     */}
                     </div>
                     <div className="row counters">
-                    <p><a onClick={() => {totalAssets > 0 && this.toggleScreen('assets_owned')}}><span className="number">{totalAssets >= 0 ? totalAssets.toString():'--'}</span>Datasets Owned</a></p>
-                    <p><a onClick={() => {totalConsumedAssets > 0 && this.toggleScreen('assets_consumed')}}><span className="number">{totalConsumedAssets >= 0 ? totalConsumedAssets.toString():'--'}</span>Datasets Consumed</a></p>
-                    <p><a onClick={() => {this.toggleScreen('data_coops')}}><span className="number">{'--'}</span>Following Groups</a></p>
+                    <p><a onClick={() => {totalAssets > 0 && this.toggleScreen('assets_owned')}}><span className="number">{totalAssets >= 0 ? totalAssets.toString():'0'}</span>Datasets Owned</a></p>
+                    <p><a onClick={() => {totalConsumedAssets > 0 && this.toggleScreen('assets_consumed')}}><span className="number">{totalConsumedAssets >= 0 ? totalConsumedAssets.toString():'0'}</span>Datasets Consumed</a></p>
+                    <p><a onClick={() => {this.toggleScreen('data_coops')}}><span className="number">{totalFollowingUnions >= 0 ? totalFollowingUnions:'0'}</span>Following Groups</a></p>
                     </div>
                     <div className="row">
                     <p className="desc">{description || "Empty Bio"}</p>

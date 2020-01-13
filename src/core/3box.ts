@@ -126,6 +126,14 @@ export const getBoxSpace = async (address: string, boxSpaceName: string) => {
   return space;
 };
 
+export const getFollowingUnions = async (mkplId: string, account: string) => {
+  const followingList = await Box.getThread(mkplId, 'followingList', account, true)
+  return followingList.filter((record) => {
+      const type = record['@type']
+      return type === 'Organization'
+    })
+}
+
 // /**
 //  * Attempt to get user public profile data from a given Space
 //  *
@@ -251,5 +259,6 @@ export default {
   requestAccessTo3box,
   isLoggedIn,
   open3boxSpace,
-  getBoxSpace
+  getBoxSpace,
+  getFollowingUnions
 };
