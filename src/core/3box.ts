@@ -128,7 +128,7 @@ export const getBoxSpace = async (address: string, boxSpaceName: string) => {
 
 export const getFollowingUnions = async (mkplId: string, account: string) => {
   const followingList = await Box.getThread(mkplId, 'followingList', account, true)
-  return followingList.filter((record) => {
+  return followingList.map((record) => record.message).filter((record) => {
       const type = record['@type']
       return type === 'Organization'
     })

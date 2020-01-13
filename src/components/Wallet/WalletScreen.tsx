@@ -43,6 +43,9 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
               </div>
               <div className="message">
                 <BurnerWalletView account={account} seedphrase={seedphrase} burnWallet={burnWallet}/>
+                <div className="row">
+                    <a className="wbtn" onClick={() => console.log('offramp')}>🦄 Off-ramp / migrate 🦄</a>
+                </div>
               </div>
             </div>
           )

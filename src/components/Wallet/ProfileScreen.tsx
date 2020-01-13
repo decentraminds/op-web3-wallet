@@ -3,6 +3,7 @@ import { Avatar, Blockie } from "rimble-ui";
 import BoxUtils from "../../core/3box";
 import { getAccountTotalAssets, getConsumedAssets } from "../../core/ocean";
 import Assets from "./Assets";
+import Union from "./Union";
 import WalletMenu from "./WalletMenu";
 import Spinner from "../Spinner";
 
@@ -58,7 +59,7 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
 
     showScreen = () => {
       const { page } = this.state;
-      const { account, ocean, graphqlClient } = this.props.screenProps.context;
+      const { mkplId, account, ocean, graphqlClient } = this.props.screenProps.context;
 
       switch(page) {
 
@@ -68,7 +69,13 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
             )
         }
         case 'assets_consumed':
+          return (
+              <Assets ocean={ocean} account={account} graphqlClient={graphqlClient} owned={false}/>
+          )
         case 'data_coops':
+            return (
+                <Union mkplId={mkplId} account={account} />
+            )
         default:
           return (
               <div>

@@ -108,11 +108,6 @@
     padding-top: 10px;
 }
 
-.profile-content-area {
-    border-left: 1px solid #1187c8;
-    border-right: 1px solid #1187c8;
-}
-
 .profile-content-area .info {
     position: relative;
 }
@@ -219,6 +214,8 @@
 
 .user-info {
     padding: 10px 15px;
+    border-left: 1px solid #1187c8;
+    border-right: 1px solid #1187c8;
 }
 
 .user-info .hover-text,
@@ -277,6 +274,11 @@
 .user-info .info span {
     display: block;
     width: 100%;
+}
+
+.row.counters {
+    border-left: 1px solid #1187c8;
+    border-right: 1px solid #1187c8;
 }
 
 .counters p {
@@ -365,13 +367,73 @@ span.logo {
     font-size: 12px;
     color: #fff;
     width: 320px;
-    min-height: 440px;
+    /* min-height: 440px; */
 }
 
 .wallet img,
 .profile img {
     width: 100%;
     border-radius: 50%;
+}
+
+.wallet .specs {
+    border: 1px solid #fff;
+    padding: 5px;
+    margin-bottom: 20px;
+    text-align: left;
+    overflow: hidden;
+}
+
+.wallet .specs .description {
+    margin-top: 5px;
+    margin-bottom: 20px;
+}
+
+.wallet .specs span {
+    display: block;
+    line-height: 1.5;
+    margin: 5px 0;
+}
+
+.wallet .specs span:first-child {
+    margin-top: 10px;
+}
+
+.wallet .specs h4 {
+    margin-top: 0;
+    font-size: 16px;
+    margin-bottom: 0px;
+}
+
+.wallet .specs .floatLeft {
+    float: left;
+    width: 25%;
+    font-weight: bold;
+    padding-left: 10px;
+}
+
+.wallet .specs .floatRight {
+    float: right;
+    text-align: right;
+    width: 75%;
+    padding-right: 5px;
+}
+
+.wallet .specs .doubleLine {
+    line-height: 3;
+}
+
+.wallet .wbtn {
+    margin-right: 5px;
+}
+
+.wallet .content .title {
+    font-size: 18px;
+    margin: 5px auto;
+}
+
+.wallet .content .subtitle {
+    margin: 0px auto 10px;
 }
 
 .profile .info a {
@@ -640,12 +702,12 @@ label.switch input:checked + .slider:before {
     text-align: left;
 }
 
-.assetList {
+.assetList, .unionList {
     max-height: 320px;
     overflow: auto;
 }
 
-.assetList .row {
+.assetList .row, .unionList .row {
     border-bottom: 1px solid #fff;
 }
 
@@ -655,6 +717,15 @@ label.switch input:checked + .slider:before {
     font-size: 10px;
 }
 
+.unionList .row div {
+    float: left;
+    width: 50%;
+}
+
 .assetList .row div.twenty {
     width: 20%;
+}
+
+.breakWord {
+    word-break: break-all;
 }

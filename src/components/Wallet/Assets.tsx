@@ -1,10 +1,11 @@
 import * as React from "react";
 import moment from "moment";
-import { getUserAssets } from "../../core/ocean";
+import { getUserAssets, getConsumedAssets } from "../../core/ocean";
 import Spinner from "../Spinner";
 
 interface IAssetsState {
-	assets: Array<any>
+	assets: Array<any>,
+	error: boolean
 }
 
 interface IAssetsProps {
@@ -17,26 +18,33 @@ interface IAssetsProps {
 export default class Assets extends React.Component<IAssetsProps, IAssetsState> {
 
 	state = {
-		assets: []
+		assets: [],
+		error: false
 	}
 
 	componentDidMount = async () => {
 		const { account, ocean, graphqlClient, owned } = this.props;
 		// TODO: handle consumedAssets
-		const fetchAssets = owned ? getUserAssets:getUserAssets;
-		const assets = await fetchAssets(ocean, account, graphqlClient);
-		this.setState({ assets });
+		const fetchAssets = owned ? getUserAssets:getConsumedAssets;
+		try {
+			const assets = await fetchAssets(ocean, account, graphqlClient);
+			this.setState({ assets });
+		} catch (error) {
+			this.setState({error: true})
+		}
 	}
 
 	render() {
-		const { assets } = this.state
+		const { owned } = this.props
+		const { assets, error } = this.state
 		return (
 			<>
+				{error && (<div><h3>ERROR: Please try again later</h3></div>)}
 				{assets.length == 0 ? (
 					<Spinner message="Getting Assets..." />
 				):(
 	                <>
-						<h3>Datasets Owned</h3>
+						<h3>{owned ? ("Datasets Owned"):("Datasets Consumed")}</h3>
 						<article className="assetList">
 							<div className="row">
 								<div className="twenty">Date</div>

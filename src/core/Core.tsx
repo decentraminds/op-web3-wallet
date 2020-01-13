@@ -446,7 +446,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     const chain = supportedChains.find((chain) => chain.network == 'mainnet');
     const web3 = new Web3(chain ? chain.rpc_url : 'http://0.0.0.0:8545');
     const balance = await web3.eth.getBalance(account, 'latest');
-    this.setState({ balance: { 
+    this.setState({ balance: {
       eth: web3.utils.fromWei(balance, 'ether'),
       ocn: "0"
     }});
@@ -492,7 +492,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
   private resetConfirmModal = () => {
     this.setState({
       isLoading: false,
-      showAsset: false, 
+      showAsset: false,
       asset: undefined,
       onConfirm: () => {
         /* empty */
@@ -528,7 +528,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     new Promise<any>((resolve, reject) => {
       const { ocean } = this.state;
       if (ocean) {
-        this.setState({ 
+        this.setState({
           isLoading: true,
           showAsset: true,
           asset: Object.assign({}, ddo),
@@ -536,7 +536,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
           onConfirm: async () => {
             console.log('Should process trx')
             this.setState({
-              showAsset: false, 
+              showAsset: false,
               asset: undefined
             })
             try {
