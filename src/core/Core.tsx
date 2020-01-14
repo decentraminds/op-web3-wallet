@@ -161,6 +161,15 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     // this.providerOptions = opts.providerOptions || {};
     this.oceanOptions = props.oceanOptions;
 
+    if (!this.network) {
+      // Default network for burner wallet
+      this.network = 'local';
+    }
+    
+    const chain = supportedChains.find((chain) => chain.network === this.network);
+    const chainDefault = supportedChains[supportedChains.length -1] 
+
+
     if (props.walletOptions) {
 
       const walletOpts = props.walletOptions;
@@ -169,7 +178,17 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         providerOptions['portis'] = {
           package: Portis,
           options: {
-            id: walletOpts.portisAppId
+            id: walletOpts.portisAppId,
+            network: {
+              nodeUrl: chain ? chain.rpc_url:chainDefault.rpc_url,
+              chainId: chain ? chain.chain_id:chainDefault.chain_id
+              // gasRelayHubAddress:
+            },
+            config: {
+              scope: [ 'email' ],
+              gasRelay: false,
+              registerPageByDefault: false
+            }
           }
         }
       }
@@ -178,21 +197,28 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
         providerOptions['torus'] = {
           package: Torus, // required
           options: {
+            network: {
+              nodeUrl: chain ? chain.rpc_url:chainDefault.rpc_url,
+              chainId: chain ? chain.chain_id:chainDefault.chain_id,
+              networkName: this.network
+            },
             enableLogging: false, // optional
             buttonPosition: "bottom-left", // optional
             buildEnv: "production", // optional
-            showTorusButton: true // optional
+            showTorusButton: true, // optional
+            enabledVerifiers: {
+              google: true,
+              facebook: true,
+              reddit: false,
+              twitch: false,
+              discord: false
+            }
           }
         }
       }
     }
 
-    if (!this.network) {
-      // Default network for burner wallet
-      this.network = 'local';
-    }
     // get subgraph config
-    const chain = supportedChains.find((chain) => chain.network === this.network);
     let graphqlClient;
     if (chain && chain.subgraph_graphql_endpoint) {
       console.log("SUBGRAPH enabled",  chain.subgraph_graphql_endpoint)
@@ -214,7 +240,14 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
 
     // // subscribe to connect
     this.web3Connect.on("connect", (provider: any) => {
+      // provider.isTorus
+      console.log('PROVIDER', provider)
       this.onConnect(new Web3(provider), false);
+    });
+
+    // // subscribe to disconnect
+    this.web3Connect.on("disconnect", (provider: any) => {
+      this.finishProcess().then(() => this.resetState());
     });
 
     // // subscribe to close
