@@ -170,7 +170,6 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
     super(props);
     this.logIn.bind(this);
     window.updateOceanWalletModal = async (state: IModalState) => {
-      console.log('updateOceanWalletModal')
       this.setState(state);
     };
   }
@@ -189,7 +188,7 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
   };
 
   public componentDidMount() {
-    console.log('CONTEXT on Modal', this.context)
+
   }
 
   public componentDidUpdate(prevProps: IModalProps, prevState: IModalState) {
@@ -215,7 +214,7 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
 
   logIn = (loggedIn: boolean) => {
       // let interv;
-      this.setState({loggedIn}, () => console.log('LogIn', this.state.loggedIn));
+      this.setState({ loggedIn });
       if (!loggedIn) {
         this.context.logout();
       }
@@ -237,37 +236,8 @@ export default class Modal extends React.Component<IModalProps, IModalState> {
   }
 
   public render = () => {
-    // const { show, lightboxOffset, publishingStep } = this.state;
     const { show, lightboxOffset } = this.state;
-    // const message = messages[publishingStep]
-    // const { connectBurner, connectWallet, onClose, lightboxOpacity } = this.props;
     const { onClose, lightboxOpacity } = this.props;
-
-    console.log('Modal context', this.context)
-
-    // return (
-    //   <SLightbox
-    //     offset={lightboxOffset}
-    //     opacity={lightboxOpacity}
-    //     ref={c => (this.lightboxRef = c)}
-    //     show={show}
-    //   >
-    //     <SModalContainer show={show}>
-    //       <SHitbox onClick={onClose} />
-    //       <SModalCard
-    //         show={show}
-    //         maxWidth={providers.length < 3 ? 500 : 800}
-    //         ref={c => (this.mainModalCard = c)}
-    //       >
-    //         {providers.map(provider =>
-    //           !!provider ? (
-    //             <Provider name={provider.name} onClick={provider.onClick} />
-    //           ) : null
-    //         )}
-    //       </SModalCard>
-    //     </SModalContainer>
-    //   </SLightbox>
-    // );
 
     return (
       <SLightbox

@@ -534,7 +534,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
           asset: Object.assign({}, ddo),
           message: "Consume Asset",
           onConfirm: async () => {
-            console.log('Should process trx')
             this.setState({
               showAsset: false,
               asset: undefined
@@ -569,7 +568,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
                   '',
                   index
               );
-              console.log('Consumed asset path', path)
               this.finishProcess();
               this.resetConfirmModal();
               resolve(path)
@@ -581,7 +579,6 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
             }
           },
           onCancel: async () => {
-            console.log('Trx cancelled')
             this.resetConfirmModal();
             resolve('')
           }
