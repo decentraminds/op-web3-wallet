@@ -61,7 +61,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
 
   render() {
     const { navigation, screenProps } = this.props
-    console.log('WALLETSCREEN screenProps', screenProps)
+    // console.log('WALLETSCREEN screenProps', screenProps)
     const { account, balance, mkplBalance, isBurner } = screenProps.context;
     const { page  } = this.state
     // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
