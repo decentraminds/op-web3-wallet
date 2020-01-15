@@ -62,7 +62,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
   render() {
     const { navigation, screenProps } = this.props
     // console.log('WALLETSCREEN screenProps', screenProps)
-    const { account, balance, mkplBalance, isBurner } = screenProps.context;
+    const { account, balance, mkplBalance, isBurner, network } = screenProps.context;
     const { page  } = this.state
     // const { name, description, emoji, employer, location, image, job, proof_did } = screenProps.boxProfile;
     const { name, emoji, employer, location, image, job, sector } = screenProps.boxProfile;
@@ -110,7 +110,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
               </div>
               <div className="row">
                 <div className="label">Ocean Network:</div>
-                <div className="value">Pacific<br />{mkplBalance.eth} PETH / {mkplBalance.ocn} OCN</div>
+                <div className="value cap">{network}<br />{mkplBalance.eth} PETH / {mkplBalance.ocn} OCN</div>
                 <div className="action"><FontAwesomeIcon icon="caret-right" /></div>
               </div>
               <div className="row">

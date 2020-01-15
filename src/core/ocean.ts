@@ -204,7 +204,17 @@ export const getConsumedAssets = async (
       return rs.data.serviceAgreements;
     } else {
       // TODO: check if it works. Get DDOs as the fnc return DIDs only
-      return await ocean.assets.consumerAssets(account);
+      const assets =  await ocean.assets.consumerAssets(account);
+      // return await Promise.all(assets.map((did:any) => ocean.aquarius.retrieveDDO(did)))
+      const ddos = await Promise.all(assets.map(async (did:any) => {
+          try {
+              return await ocean.aquarius.retrieveDDO(did)
+          } catch (err) {
+              console.log(err)
+              return null
+          }
+      }))
+      return ddos.filter((did: any) => did !== null)
     }
   } catch (error) {
     throw new Error(error);

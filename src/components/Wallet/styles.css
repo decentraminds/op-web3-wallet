@@ -729,3 +729,7 @@ label.switch input:checked + .slider:before {
 .breakWord {
     word-break: break-all;
 }
+
+.cap {
+    text-transform: capitalize;
+}

@@ -54,18 +54,28 @@ export default class Assets extends React.Component<IAssetsProps, IAssetsState> 
 							</div>
 	                  	{assets
 	                      	.map((asset: any) => {
-	                          	const { attributes } = asset.findServiceByType ? asset.findServiceByType('metadata') : asset
-	                          	const { main } = attributes
-	                          	return (
-	                              	<a href={`/asset/${asset.id}`} target="_blank">
-	                              		<div className="row">
-											<div className="twenty">{moment(main.datePublished).format('DD/MM/YYYY')}</div>
-			                              	<div>{main.name}</div>
-											<div className="twenty">{main.files.length}</div>
-											<div className="twenty">{main.type}</div>
-	                              		</div>
-	                              	</a>
-	                          	)
+	                          	const { attributes } = asset && asset.findServiceByType ? asset.findServiceByType('metadata') : asset
+								if( attributes && attributes.main  ) {
+									const { main } = attributes
+									return ( main && (
+										<a href={`/asset/${asset.id}`} target="_blank">
+										<div className="row">
+										<div className="twenty">{moment(main.datePublished).format('DD/MM/YYYY')}</div>
+										<div>{main.name}</div>
+										<div className="twenty">{main.files.length}</div>
+										<div className="twenty">{main.type}</div>
+										</div>
+										</a>
+									)
+									)
+								} else {
+									return (
+										<a href={`/asset/${asset.id}`} target="_blank">
+										<div className="row">No data found</div>
+										</a>
+									)
+
+								}
 	                      	}
 	                  	)}
 						</article>
