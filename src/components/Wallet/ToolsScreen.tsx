@@ -35,6 +35,13 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
       confirm: false
     }
 
+    componentDidMount = () => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.airswap.io/airswap-instant-widget.js";
+        script.async = true;
+        document.body.appendChild(script);
+    }
+
     toggleSettingsPage = (page: string) => this.setState({ page })
 
     showScreen = () => {
@@ -119,7 +126,7 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
           const rs = await requestFromFaucet(account, settings.faucetURI);
           if (!rs.success) {
             errorRaised = true;
-            this.changeStatusMsg(rs.message, true);  
+            this.changeStatusMsg(rs.message, true);
           } else {
             let ethBalance = 0;
             while (ethBalance === 0) {
@@ -137,6 +144,18 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
           errorRaised = true;
           this.changeStatusMsg(`Faucet Request Failed: ${error.message}`, errorRaised);
         }
+    }
+
+    openAirswap = () => {
+        /*window.AirSwapInstant.render(
+          {
+            onClose: function() {
+              console.info('Widget closed.')
+            },
+          },
+          'body'
+      )*/
+      console.log('airswap')
     }
 
     render() {
@@ -171,7 +190,7 @@ export default class ToolsScreen extends React.Component<any, IToolScreenState> 
                     <Tool name={"Token Bridge"} onClick={() => { console.log('pin'); }} disabled={true || !ocean}/>
                     <Tool name={"Faucet"} onClick={() => { this.handleBoxRequest(true); }} disabled={!settings.faucetURI}/>
                     <Tool name={"Uniswap"} onClick={() => { settings.toggleUniswap() }} disabled={false}/>
-                    <Tool name={"Airswap Instant"} onClick={() => { console.log('pin'); }} disabled={false}/>
+                    <Tool name={"Airswap Instant"} onClick={() => { this.openAirswap() }} disabled={false}/>
                     <Tool name={"My Data Assets"} onClick={() => { console.log('pin'); }} disabled={!ocean}/>
                     <Tool name={"Settings"} onClick={() => { this.toggleSettingsPage('settings') }}/>
                 </div>

@@ -3,6 +3,7 @@ import { EthAddress, Avatar, Blockie } from "rimble-ui";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import BurnerWalletView from "./BurnerWalletView";
 import WalletMenu from "./WalletMenu";
+import supportedChains from '../../helpers/chains'
 
 
 interface IWalletScreenProps {
@@ -110,7 +111,7 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
               </div>
               <div className="row">
                 <div className="label">Ocean Network:</div>
-                <div className="value cap">{network}<br />{mkplBalance.eth} PETH / {mkplBalance.ocn} OCN</div>
+                <div className="value cap">{supportedChains.filter((chain: any) => chain.short_name === network).map((chain: any) => chain.name) }<br />{mkplBalance.eth} PETH / {mkplBalance.ocn} OCN</div>
                 <div className="action"><FontAwesomeIcon icon="caret-right" /></div>
               </div>
               <div className="row">
