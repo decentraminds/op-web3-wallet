@@ -118,6 +118,8 @@ export default class WalletScreen extends React.Component<any, IWalletScreenProp
                   <a className="wbtn" onClick={() => {
                       if(isBurner) {
                           this.togglePage('wallet_provider')
+                      } else {
+                        // TODO:
                       }
                   }}>Open Wallet Provider</a>
               </div>

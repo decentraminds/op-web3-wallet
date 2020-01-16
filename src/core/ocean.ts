@@ -174,7 +174,7 @@ export const getUserAssets = (
           await ocean.assets.resolve(`did:op:${asset.id.substring(2)}`)
         );
       }
-      resolve(assets);
+      resolve(assets.filter((asset: DDO) => asset !== null));
     } catch (error) {
       reject(error);
     }

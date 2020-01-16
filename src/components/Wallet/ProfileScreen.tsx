@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Avatar, Blockie } from "rimble-ui";
 import BoxUtils from "../../core/3box";
-import { getAccountTotalAssets, getConsumedAssets } from "../../core/ocean";
+import { /*getAccountTotalAssets,*/getUserAssets, getConsumedAssets } from "../../core/ocean";
 import Assets from "./Assets";
 import Union from "./Union";
 import WalletMenu from "./WalletMenu";
@@ -39,8 +39,10 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
       BoxUtils.isLoggedIn(account).then(boxLoggedIn => this.setState({ boxLoggedIn }));
       BoxUtils.getFollowingUnions(mkplId, account).then((unions: any) => this.setState({ totalFollowingUnions: unions.length }))
       if (ocean) {
-        getAccountTotalAssets(ocean, account, graphqlClient).then(
-          (totalAssets) => this.setState({ totalAssets }));
+        // getAccountTotalAssets(ocean, account, graphqlClient).then(
+        //   (totalAssets) => this.setState({ totalAssets }));
+        getUserAssets(ocean, account, graphqlClient).then(
+          (assets) => this.setState({ totalAssets: assets.length }));
 
         // if (graphqlClient) {
         getConsumedAssets(ocean, account, graphqlClient)
