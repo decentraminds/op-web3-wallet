@@ -33,5 +33,5 @@ Installation instructions
 * conda install -c conda-forge jupyter_contrib_nbextensions
 * mkdir op-web3-wallet
 * cp -R ../lib op-web3-wallet/lib
-* cp ../data_wallet ${HOME}/anaconda/envs/${YOUR_CONDA_ENV}/lib/python3.6/site-packages/jupyter_contrib_nbextensions/nbextensions/data_wallet
+* cp -R ../data_wallet ${HOME}/anaconda/envs/${YOUR_CONDA_ENV}/lib/python3.6/site-packages/jupyter_contrib_nbextensions/nbextensions/data_wallet
 * jupyter contrib nbextension install --user
