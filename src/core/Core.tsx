@@ -167,6 +167,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
     }
     
     const chain = supportedChains.find((chain) => chain.network === this.network);
+    console.log('CHAIN', chain, this.network)
     const chainDefault = supportedChains[supportedChains.length -1] 
 
 
@@ -572,38 +573,48 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
               asset: undefined
             })
             try {
-              const accounts = await ocean.accounts.list();
-              const service = ddo.findServiceByType('access');
+              // TODO:
+              // const accounts = await ocean.accounts.list();
+              
+              // const service = ddo.findServiceByType('access');
 
-              const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
-                  accounts[0].getId()
-              );
-              const agreement = agreements.find((element: any) => {
-                  return element.did === ddo.id
-              });
+              // const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
+              //     accounts[0].getId()
+              // );
+              // const agreement = agreements.find((element: any) => {
+              //     return element.did === ddo.id
+              // });
 
-              let agreementId;
+              // TODO:
+              // let agreementId;
 
-              if (agreement) {
-                  ;({ agreementId } = agreement)
-              } else {
-                  agreementId = await ocean.assets
-                    .order(ddo.id, service.index, accounts[0])
-                    .next((step: number) => this.nextProcessStep(1, 'consumeAsset'));
-              }
+              // if (agreement) {
+              //     ;({ agreementId } = agreement)
+              // } else {
+              //     // TODO: Argument of type 'number' is not assignable to parameter of type 'Account'
+              //     // agreementId = await ocean.assets
+              //     //   .order(ddo.id, service.index, accounts[0])
+              //     //   .next((step: number) => this.nextProcessStep(1, 'consumeAsset'));
+              // }
               this.nextProcessStep(1, 'consumeAsset');
 
-              const path = await ocean.assets.consume(
-                  agreementId,
-                  ddo.id,
-                  service.index,
-                  accounts[0],
-                  '',
-                  index
-              );
+              // TODO:
+              // Overload 1 of 2, '(agreementId: string, did: string, consumerAccount: Account, resultPath: string, index?: number | undefined, useSecretStore?: boolean | undefined): Promise<string>', gave the following error.
+              // Argument of type 'number' is not assignable to parameter of type 'Account'.
+              // Overload 2 of 2, '(agreementId: string, did: string, consumerAccount: Account, resultPath?: null | undefined, index?: number | undefined, useSecretStore?: boolean | undefined): Promise<true>', gave the following error.
+              // Argument of type 'number' is not assignable to parameter of type 'Account'.
+              // const path = await ocean.assets.consume(
+              //     agreementId,
+              //     ddo.id,
+              //     service.index,
+              //     accounts[0],
+              //     '',
+              //     index
+              // );
               this.finishProcess();
               this.resetConfirmModal();
-              resolve(path)
+              // TODO:
+              // resolve(path)
             } catch (error) {
               this.finishProcess();
               this.resetConfirmModal();

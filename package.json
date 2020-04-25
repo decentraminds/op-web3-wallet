@@ -76,13 +76,13 @@
     "webpack-cli": "^3.3.2"
   },
   "dependencies": {
-    "3box": "^1.15.0",
-    "3box-profile-edit-react": "0.0.3",
+    "3box": "1.18.1",
+    "3box-profile-edit-react": "0.0.9",
     "@babel/runtime": "^7.6.3",
     "@fortawesome/fontawesome-svg-core": "^1.2.25",
     "@fortawesome/free-solid-svg-icons": "^5.11.2",
     "@fortawesome/react-fontawesome": "^0.1.7",
-    "@oceanprotocol/squid": "v1.1.0-beta.0",
+    "@oceanprotocol/squid": "^2.1.1",
     "@portis/web3": "^2.0.0-beta.54",
     "@react-navigation/core": "^3.5.1",
     "@react-navigation/web": "^1.0.0-alpha.9",
@@ -104,7 +104,7 @@
     "styled-components": "4.2.0",
     "tslib": "^1.10.0",
     "url-loader": "^1.1.2",
-    "web3": "^1.2.4",
+    "web3": "^1.2.7",
     "web3connect": "^1.0.0-beta.25"
   }
 }
