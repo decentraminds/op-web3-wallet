@@ -9,7 +9,7 @@ const supportedChains: IChainData[] = [
     chain_id: 1,
     network_id: 1,
     marketplace_network: false,
-    rpc_url: "https://mainnet.infura.io/efe2d9ee8dd74c9b87b6c9e65bc785d7"
+    rpc_url: "https://mainnet.infura.io/v3/efe2d9ee8dd74c9b87b6c9e65bc785d7"
   },
   {
     name: "Ethereum Ropsten",
@@ -19,7 +19,7 @@ const supportedChains: IChainData[] = [
     chain_id: 3,
     network_id: 3,
     marketplace_network: false,
-    rpc_url: "https://ropsten.infura.io/"
+    rpc_url: "https://ropsten.infura.io/v3/"
   },
   {
     name: "Ethereum Rinkeby",
@@ -29,7 +29,7 @@ const supportedChains: IChainData[] = [
     chain_id: 4,
     network_id: 4,
     marketplace_network: false,
-    rpc_url: "https://rinkeby.infura.io/"
+    rpc_url: "https://rinkeby.infura.io/v3/"
   },
   {
     name: "Ethereum Görli",
@@ -39,7 +39,7 @@ const supportedChains: IChainData[] = [
     chain_id: 5,
     network_id: 5,
     marketplace_network: false,
-    rpc_url: "https://rpc.goerli.mudit.blog/"
+    rpc_url: "https://rpc.goerli.mudit.blog/v3/"
   },
   {
     name: "Ethereum Kovan",
@@ -49,7 +49,7 @@ const supportedChains: IChainData[] = [
     chain_id: 42,
     network_id: 42,
     marketplace_network: false,
-    rpc_url: "https://kovan.infura.io/"
+    rpc_url: "https://kovan.infura.io/v3/"
   },
   {
     name: "Ethereum Classic Mainnet",
