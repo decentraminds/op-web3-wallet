@@ -44,11 +44,11 @@ export default class ProfileScreen extends React.Component<any, IProfileScreenSt
         getUserAssets(ocean, account, graphqlClient).then(
           (assets) => this.setState({ totalAssets: assets.length }));
 
-        // if (graphqlClient) {
+        if (graphqlClient) {
         getConsumedAssets(ocean, account, graphqlClient)
           .then((assets) => this.setState({ totalConsumedAssets: assets.length }))
-          // .catch((error) => console.log('Error with graphql', error));
-        // }
+          .catch((error) => console.log('Error with graphql', error));
+        }
       }
 
     }

@@ -28,15 +28,17 @@ import EventManager from "./events";
 const WEB3_WALLET_MODAL_ID = "OCEAN_WALLET_MODAL_ID";
 
 const BoxProfileModal = styled.div`
-  position: absolute;
+  position: fixed;
   z-index: 2;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
   max-width: 500px;
   min-width: 250px;
   margin: 0 auto;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  -webkit-transform: translateX(-50%);
+  -ms-transform: translateX(-50%);
+  -o-transform: translateX(-50%);
 `
 
 interface ICoreProps {
@@ -165,10 +167,10 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
       // Default network for burner wallet
       this.network = 'local';
     }
-    
+
     const chain = supportedChains.find((chain) => chain.network === this.network);
     console.log('CHAIN', chain, this.network)
-    const chainDefault = supportedChains[supportedChains.length -1] 
+    const chainDefault = supportedChains[supportedChains.length -1]
 
 
     if (props.walletOptions) {
@@ -575,7 +577,7 @@ export default class WalletCore extends React.Component<ICoreProps, ICoreState> 
             try {
               // TODO:
               // const accounts = await ocean.accounts.list();
-              
+
               // const service = ddo.findServiceByType('access');
 
               // const agreements = await ocean.keeper.conditions.accessSecretStoreCondition.getGrantedDidByConsumer(
