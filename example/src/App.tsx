@@ -444,24 +444,35 @@ class App extends React.Component<any, any> {
   }
 
   public registerAsset = async () => {
+    const { wallet } = this.state;
+    wallet.toggleModal()
     try {
-      const accounts = await this.state.ocean.accounts.list()
-      const ddo = await this.state.ocean.assets
-        .create(asset, accounts[0])
-        .next((publishingStep: number) => console.log('Hit next', publishingStep))
-      console.log('Asset successfully submitted.')
+      const ddo = await wallet.publishAsset(asset);
+      wallet.toggleModal()
       console.log(ddo)
       alert(
         'Asset successfully submitted. Look into your console to see the response DDO object.'
       )
     } catch (error) {
-      console.error(error.message)
+      wallet.toggleModal()
+      // make readable errors
+      console.error('error:', error.message)
     }
   }
 
   public searchAssets = async () => {
     try {
-      const search = await this.state.ocean.assets.search('ecuadorian')
+      const searchQuery = {
+          offset: 5,
+          page: 1,
+          query: {
+              text: 'dataset'
+          },
+          sort: {
+              created: -1
+          }
+      }
+      const search = await this.state.ocean.assets.query(searchQuery)
       this.setState({ results: search.results })
       console.log(search)
       alert(

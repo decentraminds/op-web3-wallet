@@ -1,11 +1,12 @@
+import faker from 'faker'
+
 const oneOcean = '1000000000000000000'
-const free = '0'
 
 const asset = {
   additionalInformation: {
     categories: ['image'],
-    copyrightHolder: 'Unknown',
-    description: 'EXAMPLE ONLY ',
+    copyrightHolder: faker.name.findName(),
+    description: 'EXAMPLE ONLY',
     inLanguage: 'en',
     links: [
       {
@@ -36,7 +37,7 @@ const asset = {
   },
   main: {
     author: 'MyLittleOcean',
-    dateCreated: '2020-01-11T10:55:11Z',
+    dateCreated: new Date().toISOString(),
     files: [
       {
         checksum: '2bf9d229d110d1976cdf85e9f3256c7f',
@@ -61,7 +62,7 @@ const asset = {
       }
     ],
     license: 'CC0: Public Domain',
-    name: 'Ecuadorian Monkey Species 2012',
+    name: `${faker.company.companyName()} dataset`,
     price: oneOcean,
     type: 'dataset'
   }
